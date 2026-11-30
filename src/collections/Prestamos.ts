@@ -1,7 +1,6 @@
 // Esta colección guarda cada préstamo como un movimiento histórico, no como un estado del material.
-import type { ConfiguracionPrestamo, Socio } from '@/payload-types'
 import { randomUUID } from 'node:crypto'
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Payload } from 'payload'
 
 // Payload puede entregar una relación como ID o como documento poblado.
 function getRelationID(value: unknown): string | undefined {
@@ -63,23 +62,33 @@ function addDays(dateValue: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-// Lee las reglas del Global y conserva los valores históricos como respaldo.
-function getLoanPolicy(config: ConfiguracionPrestamo, type: Socio['tipo']) {
-  // Estos valores permiten operar aunque el Global todavía no se haya guardado.
-  const defaults = {
-    A: { maximo_prestamos: 8, dias_prestamo: 30 },
-    P: { maximo_prestamos: 9, dias_prestamo: 30 },
-    D: { maximo_prestamos: 10, dias_prestamo: 30 },
+// Tope y días salen del grupo del socio, no del Global.
+async function getGrupoPolicy(payload: Payload, grupoRef: unknown) {
+  const grupoID = getRelationID(grupoRef)
+
+  if (!grupoID) {
+    throw new Error('El socio no tiene un grupo de préstamo.')
   }
 
-  // Cada tipo de socio tiene su propio grupo de topes y duración en la configuración.
-  const configured = type === 'A' ? config?.tipo_a : type === 'P' ? config?.tipo_p : config?.tipo_d
+  const grupo = await payload.findByID({
+    collection: 'grupos',
+    id: grupoID,
+    depth: 0,
+    overrideAccess: true,
+  })
 
-  // Si un valor falta en el Global, se usa el valor inicial correspondiente al tipo.
-  return {
-    maximo_prestamos: configured?.maximo_prestamos ?? defaults[type].maximo_prestamos,
-    dias_prestamo: configured?.dias_prestamo ?? defaults[type].dias_prestamo,
+  const maximo_prestamos = grupo.maximo_prestamos
+  const dias_prestamo = grupo.dias_prestamo
+
+  if (!Number.isInteger(maximo_prestamos) || maximo_prestamos < 1) {
+    throw new Error('El tope de préstamos del grupo debe ser un número entero mayor que cero.')
   }
+
+  if (!Number.isInteger(dias_prestamo) || dias_prestamo < 1) {
+    throw new Error('Los días de préstamo del grupo deben ser un número entero mayor que cero.')
+  }
+
+  return { maximo_prestamos, dias_prestamo }
 }
 
 export const PrestamosCollection: CollectionConfig = {
@@ -140,13 +149,13 @@ export const PrestamosCollection: CollectionConfig = {
       },
     },
     {
-      // El hook la calcula con el plazo configurado para el tipo de socio.
+      // El hook la calcula con los días de préstamo del grupo del socio.
       name: 'fecha_vencimiento',
       type: 'date',
       admin: {
-        // Evita que el panel permita apartarse del plazo configurado al crear el préstamo.
+        // Evita que el panel permita apartarse del plazo del grupo al crear el préstamo.
         readOnly: true,
-        description: 'Fecha límite calculada con los días configurados para el tipo de socio.',
+        description: 'Fecha límite calculada con los días de préstamo del grupo del socio.',
       },
     },
     {
@@ -224,8 +233,7 @@ export const PrestamosCollection: CollectionConfig = {
             throw new Error('Seleccioná un socio para calcular el vencimiento del préstamo.')
           }
 
-          // La relación se consulta para conocer el tipo A, P o D del socio.
-          // Depth 0 evita cargar relaciones que no hacen falta para esta regla.
+          // Depth 0: el grupo llega como ID; la política se lee en getGrupoPolicy.
           const socio = await req.payload.findByID({
             collection: 'socios',
             id: socioID,
@@ -233,20 +241,7 @@ export const PrestamosCollection: CollectionConfig = {
             overrideAccess: true,
           })
 
-          // Los topes y plazos editables están centralizados en un Global.
-          // La lectura interna debe funcionar aunque el usuario no tenga acceso directo al Global.
-          const config = await req.payload.findGlobal({
-            slug: 'configuracion-prestamos',
-            depth: 0,
-            overrideAccess: true,
-          })
-
-          const policy = getLoanPolicy(config, socio.tipo)
-
-          // Rechaza una configuración inválida en lugar de guardar un vencimiento imprevisible.
-          if (!Number.isInteger(policy.dias_prestamo) || policy.dias_prestamo < 1) {
-            throw new Error('Los días de préstamo deben ser un número entero mayor que cero.')
-          }
+          const policy = await getGrupoPolicy(req.payload, socio.grupo)
 
           // Solo se llega aquí si no se recibió vencimiento; las fechas legadas explícitas se respetan.
           data.fecha_vencimiento = addDays(fechaPrestamo, policy.dias_prestamo)
@@ -395,19 +390,7 @@ export const PrestamosCollection: CollectionConfig = {
         // Excluye del total el préstamo que se está editando si pertenece al mismo socio.
         const prestamosActuales = prestamosDelSocio.totalDocs - Number(mantienePrestamoActual)
 
-        // El límite permitido depende del tipo de socio y puede cambiarse desde el Global.
-        const config = await req.payload.findGlobal({
-          slug: 'configuracion-prestamos',
-          depth: 0,
-          overrideAccess: true,
-        })
-
-        const policy = getLoanPolicy(config, socio.tipo)
-
-        // No se aplica una regla si la configuración fue cargada con un número inválido.
-        if (!Number.isInteger(policy.maximo_prestamos) || policy.maximo_prestamos < 1) {
-          throw new Error('El tope de préstamos debe ser un número entero mayor que cero.')
-        }
+        const policy = await getGrupoPolicy(req.payload, socio.grupo)
 
         // El préstamo nuevo se rechaza cuando el socio ya alcanzó su máximo de préstamos abiertos.
         if (prestamosActuales >= policy.maximo_prestamos) {

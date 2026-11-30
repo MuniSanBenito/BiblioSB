@@ -366,7 +366,7 @@ export interface Prestamo {
    */
   fecha_prestamo: string;
   /**
-   * Fecha límite calculada con los días configurados para el tipo de socio.
+   * Fecha límite calculada con los días de préstamo del grupo del socio.
    */
   fecha_vencimiento?: string | null;
   /**
