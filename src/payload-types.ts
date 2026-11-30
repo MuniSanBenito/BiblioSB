@@ -296,10 +296,6 @@ export interface Materiale {
    * Marca una pieza retirada del inventario sin borrar su ficha ni su historial.
    */
   dado_de_baja?: boolean | null;
-  /**
-   * Indica si la pieza tiene una lista de espera activa.
-   */
-  en_lista_espera?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -642,7 +638,6 @@ export interface MaterialesSelect<T extends boolean = true> {
   notas2?: T;
   no_prestable?: T;
   dado_de_baja?: T;
-  en_lista_espera?: T;
   updatedAt?: T;
   createdAt?: T;
 }

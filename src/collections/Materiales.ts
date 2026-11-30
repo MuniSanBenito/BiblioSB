@@ -219,15 +219,6 @@ export const MaterialesCollection: CollectionConfig = {
         description: 'Marca una pieza retirada del inventario sin borrar su ficha ni su historial.',
       },
     },
-    {
-      // Se conserva el indicador legado aunque hoy la lista de espera no se use.
-      name: 'en_lista_espera',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        description: 'Indica si la pieza tiene una lista de espera activa.',
-      },
-    },
   ],
   hooks: {
     // Asigna un número al crear una pieza si la operación no entrega uno explícitamente.
