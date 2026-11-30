@@ -101,12 +101,8 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {
-    'configuracion-prestamos': ConfiguracionPrestamo;
-  };
-  globalsSelect: {
-    'configuracion-prestamos': ConfiguracionPrestamosSelect<false> | ConfiguracionPrestamosSelect<true>;
-  };
+  globals: {};
+  globalsSelect: {};
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -768,83 +764,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * Topes de materiales abiertos y días de préstamo por tipo de socio.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "configuracion-prestamos".
- */
-export interface ConfiguracionPrestamo {
-  id: string;
-  /**
-   * Reglas iniciales para socios de tipo A.
-   */
-  tipo_a: {
-    /**
-     * Cantidad máxima de préstamos abiertos para socios tipo A.
-     */
-    maximo_prestamos: number;
-    /**
-     * Duración del préstamo en días para socios tipo A.
-     */
-    dias_prestamo: number;
-  };
-  /**
-   * Reglas iniciales para socios de tipo P.
-   */
-  tipo_p: {
-    /**
-     * Cantidad máxima de préstamos abiertos para socios tipo P.
-     */
-    maximo_prestamos: number;
-    /**
-     * Duración del préstamo en días para socios tipo P.
-     */
-    dias_prestamo: number;
-  };
-  /**
-   * Reglas iniciales para préstamos a departamentos.
-   */
-  tipo_d: {
-    /**
-     * Cantidad máxima de préstamos abiertos para departamentos.
-     */
-    maximo_prestamos: number;
-    /**
-     * Duración del préstamo en días para departamentos.
-     */
-    dias_prestamo: number;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "configuracion-prestamos_select".
- */
-export interface ConfiguracionPrestamosSelect<T extends boolean = true> {
-  tipo_a?:
-    | T
-    | {
-        maximo_prestamos?: T;
-        dias_prestamo?: T;
-      };
-  tipo_p?:
-    | T
-    | {
-        maximo_prestamos?: T;
-        dias_prestamo?: T;
-      };
-  tipo_d?:
-    | T
-    | {
-        maximo_prestamos?: T;
-        dias_prestamo?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
