@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    departamentos: Departamento;
     grupos: Grupo;
     idiomas: Idioma;
     materiales: Materiale;
@@ -82,6 +83,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    departamentos: DepartamentosSelect<false> | DepartamentosSelect<true>;
     grupos: GruposSelect<false> | GruposSelect<true>;
     idiomas: IdiomasSelect<false> | IdiomasSelect<true>;
     materiales: MaterialesSelect<false> | MaterialesSelect<true>;
@@ -132,6 +134,29 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Áreas de la municipalidad que prestan como socio, con datos vivos propios.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departamentos".
+ */
+export interface Departamento {
+  id: string;
+  /**
+   * Nombre único del área, por ejemplo Secretaría de Cultura.
+   */
+  nombre: string;
+  /**
+   * Notas internas opcionales sobre el departamento.
+   */
+  notas?: string | null;
+  /**
+   * Permite dejar de ofrecer el área sin quitar socios que ya la usan.
+   */
+  activo?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Clasificación de socio con tope de préstamos abiertos y plazo en días.
@@ -472,6 +497,10 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
+        relationTo: 'departamentos';
+        value: string | Departamento;
+      } | null)
+    | ({
         relationTo: 'grupos';
         value: string | Grupo;
       } | null)
@@ -544,6 +573,17 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "departamentos_select".
+ */
+export interface DepartamentosSelect<T extends boolean = true> {
+  nombre?: T;
+  notas?: T;
+  activo?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -4,6 +4,7 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
+import { DepartamentosCollection } from './collections/Departamentos'
 import { GruposCollection } from './collections/Grupos'
 import { IdiomasCollection } from './collections/Idiomas'
 import { MaterialesCollection } from './collections/Materiales'
@@ -28,6 +29,7 @@ export default buildConfig({
     },
   },
   collections: [
+    DepartamentosCollection,
     GruposCollection,
     IdiomasCollection,
     MaterialesCollection,
