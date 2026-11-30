@@ -237,7 +237,7 @@ export interface Materiale {
    */
   autor2?: string | null;
   /**
-   * Dato heredado del campo OMR, conservado hasta confirmar su significado.
+   * Dato heredado del campo OMR; se migra y no se muestra.
    */
   omr?: string | null;
   /**
@@ -285,7 +285,7 @@ export interface Materiale {
    */
   notas?: string | null;
   /**
-   * Segunda nota heredada, conservada por separado para no descartar información.
+   * Segunda nota heredada; se migra y no se muestra.
    */
   notas2?: string | null;
   /**

@@ -88,11 +88,12 @@ export const MaterialesCollection: CollectionConfig = {
       },
     },
     {
-      // Campo heredado sin definición confirmada; se conserva para no perder el dato.
+      // Se migra del legado y no se muestra; queda en DB para no perder el dump.
       name: 'omr',
       type: 'text',
       admin: {
-        description: 'Dato heredado del campo OMR, conservado hasta confirmar su significado.',
+        hidden: true,
+        description: 'Dato heredado del campo OMR; se migra y no se muestra.',
       },
     },
     {
@@ -193,12 +194,12 @@ export const MaterialesCollection: CollectionConfig = {
       },
     },
     {
-      // Se conserva por separado porque parte de los textos heredados difiere de la primera nota.
+      // Se migra del legado y no se muestra; notas visibles van en `notas`.
       name: 'notas2',
       type: 'textarea',
       admin: {
-        description:
-          'Segunda nota heredada, conservada por separado para no descartar información.',
+        hidden: true,
+        description: 'Segunda nota heredada; se migra y no se muestra.',
       },
     },
     {
