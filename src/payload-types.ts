@@ -433,13 +433,9 @@ export interface Socio {
    */
   nombre: string;
   /**
-   * Clasificación del socio para aplicar los topes y plazos de préstamo configurados.
+   * Grupo de préstamo del socio (tope de abiertos y plazo). Un socio, un grupo.
    */
-  tipo: 'A' | 'P' | 'D';
-  /**
-   * Grupo fijo del socio; los valores escolares heredados se normalizan al migrar.
-   */
-  grupo?: ('VECINO' | 'VECINA' | 'DOCENTE' | 'DEPARTAMENTO') | null;
+  grupo: string | Grupo;
   /**
    * Observaciones internas sobre el socio.
    */
@@ -676,7 +672,6 @@ export interface SociosSelect<T extends boolean = true> {
   origen?: T;
   apellido?: T;
   nombre?: T;
-  tipo?: T;
   grupo?: T;
   notas?: T;
   activo?: T;

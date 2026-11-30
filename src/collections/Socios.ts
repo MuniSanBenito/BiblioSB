@@ -93,7 +93,7 @@ export const SociosCollection: CollectionConfig = {
       },
     },
     {
-      // Para socios tipo D, este campo guarda la denominación del departamento.
+      // Nombre de persona o denominación de área, según el vínculo.
       name: 'nombre',
       type: 'text',
       required: true,
@@ -102,33 +102,14 @@ export const SociosCollection: CollectionConfig = {
       },
     },
     {
-      // El tipo determina el tope de préstamos y los días configurados en el Global.
-      name: 'tipo',
-      type: 'select',
-      required: true,
-      options: [
-        { label: 'A', value: 'A' },
-        { label: 'P', value: 'P' },
-        { label: 'D — Departamento', value: 'D' },
-      ],
-      admin: {
-        description:
-          'Clasificación del socio para aplicar los topes y plazos de préstamo configurados.',
-      },
-    },
-    {
-      // El grupo describe al socio; para tipo D el hook lo establece automáticamente.
+      // Un socio apunta a un solo grupo; de ahí salen tope y días de préstamo.
       name: 'grupo',
-      type: 'select',
-      options: [
-        { label: 'Vecino', value: 'VECINO' },
-        { label: 'Vecina', value: 'VECINA' },
-        { label: 'Docente', value: 'DOCENTE' },
-        { label: 'Departamento', value: 'DEPARTAMENTO' },
-      ],
+      type: 'relationship',
+      relationTo: 'grupos',
+      hasMany: false,
+      required: true,
       admin: {
-        description:
-          'Grupo fijo del socio; los valores escolares heredados se normalizan al migrar.',
+        description: 'Grupo de préstamo del socio (tope de abiertos y plazo). Un socio, un grupo.',
       },
     },
     {
@@ -192,7 +173,7 @@ export const SociosCollection: CollectionConfig = {
         }
 
         // En una actualización parcial, recupera los valores del documento guardado.
-        const tipo = data.tipo ?? originalDoc?.tipo
+        const vinculo = data.vinculo ?? originalDoc?.vinculo
         const apellido = data.apellido ?? originalDoc?.apellido
         const nombre = data.nombre ?? originalDoc?.nombre
 
@@ -201,26 +182,18 @@ export const SociosCollection: CollectionConfig = {
           throw new Error('El socio debe tener un nombre o denominación.')
         }
 
-        if (tipo === 'D') {
-          // La categoría D siempre usa el grupo de departamento y no lleva apellido personal.
-          data.grupo = 'DEPARTAMENTO'
+        if (vinculo === 'departamento') {
+          // El área no lleva apellido personal.
           data.apellido = null
-        } else {
-          // Para A/P se conservan ambos datos personales y se exige un grupo válido.
-          if (!apellido?.trim()) {
-            throw new Error('El socio debe tener apellido, excepto si es un departamento.')
-          }
+        } else if (!apellido?.trim()) {
+          throw new Error('El socio debe tener apellido, excepto si es un departamento.')
+        }
 
-          const grupo = data.grupo ?? originalDoc?.grupo
+        // La política de préstamo vive en el grupo; solo se exige que esté elegido.
+        const grupo = data.grupo ?? originalDoc?.grupo
 
-          if (!grupo) {
-            throw new Error('Seleccioná un grupo para el socio.')
-          }
-
-          if (grupo === 'DEPARTAMENTO') {
-            // Evita que una persona use el grupo reservado para el tipo D.
-            throw new Error('El grupo DEPARTAMENTO requiere que el tipo de socio sea D.')
-          }
+        if (!grupo) {
+          throw new Error('Seleccioná un grupo para el socio.')
         }
 
         return data
