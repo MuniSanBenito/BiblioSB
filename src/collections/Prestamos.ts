@@ -365,6 +365,11 @@ export const PrestamosCollection: CollectionConfig = {
           throw new Error('No se puede prestar a un socio inactivo.')
         }
 
+        // Área municipal presta sin padrón; persona sin vincular no abre préstamos nuevos.
+        if (socio.vinculo !== 'departamento' && !socio.ciudadano_id) {
+          throw new Error('Sin vincular; no se puede prestar.')
+        }
+
         // count devuelve el total sin traer los documentos completos a memoria.
         // El índice auxiliar único es la protección final si dos altas compiten por la misma pieza.
         const prestamosDelMaterial = await req.payload.count({
