@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    grupos: Grupo;
     idiomas: Idioma;
     materiales: Materiale;
     prestamos: Prestamo;
@@ -81,6 +82,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    grupos: GruposSelect<false> | GruposSelect<true>;
     idiomas: IdiomasSelect<false> | IdiomasSelect<true>;
     materiales: MaterialesSelect<false> | MaterialesSelect<true>;
     prestamos: PrestamosSelect<false> | PrestamosSelect<true>;
@@ -130,6 +132,33 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Clasificación de socio con tope de préstamos abiertos y plazo en días.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "grupos".
+ */
+export interface Grupo {
+  id: string;
+  /**
+   * Nombre único del grupo, por ejemplo Vecino, Docente o Departamento.
+   */
+  nombre: string;
+  /**
+   * Cantidad máxima de préstamos abiertos para socios de este grupo.
+   */
+  maximo_prestamos: number;
+  /**
+   * Duración del préstamo en días para socios de este grupo.
+   */
+  dias_prestamo: number;
+  /**
+   * Permite dejar de ofrecer el grupo sin cambiar socios que ya lo usan.
+   */
+  activo?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Lista de idiomas disponibles para clasificar los materiales del catálogo.
@@ -443,6 +472,10 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
+        relationTo: 'grupos';
+        value: string | Grupo;
+      } | null)
+    | ({
         relationTo: 'idiomas';
         value: string | Idioma;
       } | null)
@@ -511,6 +544,18 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "grupos_select".
+ */
+export interface GruposSelect<T extends boolean = true> {
+  nombre?: T;
+  maximo_prestamos?: T;
+  dias_prestamo?: T;
+  activo?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
