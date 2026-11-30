@@ -183,6 +183,15 @@ export const PrestamosCollection: CollectionConfig = {
       },
     },
     {
+      // Anular libera el material; no se usa fecha_devolucion.
+      name: 'fecha_anulacion',
+      type: 'date',
+      admin: {
+        description:
+          'Fecha en que se anuló el préstamo. Vacía si el movimiento no está anulado.',
+      },
+    },
+    {
       // El contador se incrementará cuando se implemente el flujo de renovación.
       name: 'renovaciones',
       type: 'number',
@@ -304,6 +313,11 @@ export const PrestamosCollection: CollectionConfig = {
         // Una devolución hecha ahora queda fechada; el histórico importado conserva fechas desconocidas.
         if (estado === 'devuelto' && originalDoc?.estado === 'prestado' && !data.fecha_devolucion) {
           data.fecha_devolucion = getLibraryDate()
+        }
+
+        // Anular cierra el movimiento sin registrar devolución.
+        if (estado === 'anulado' && originalDoc?.estado === 'prestado' && !data.fecha_anulacion) {
+          data.fecha_anulacion = getLibraryDate()
         }
 
         // Solo se revisan reglas de alta cuando se crea, se abre o se reasigna un préstamo abierto.

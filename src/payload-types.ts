@@ -378,6 +378,10 @@ export interface Prestamo {
    */
   fecha_devolucion?: string | null;
   /**
+   * Fecha en que se anuló el préstamo. Vacía si el movimiento no está anulado.
+   */
+  fecha_anulacion?: string | null;
+  /**
    * Cantidad de veces que se extendió el vencimiento del préstamo.
    */
   renovaciones?: number | null;
@@ -653,6 +657,7 @@ export interface PrestamosSelect<T extends boolean = true> {
   fecha_vencimiento?: T;
   estado?: T;
   fecha_devolucion?: T;
+  fecha_anulacion?: T;
   renovaciones?: T;
   notas?: T;
   creado_por?: T;
