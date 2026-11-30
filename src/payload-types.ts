@@ -450,7 +450,7 @@ export interface Socio {
 export interface User {
   id: string;
   name: string;
-  role: 'admin' | 'bibliotecaria';
+  role: 'admin' | 'mostrador';
   dev?: boolean | null;
   updatedAt: string;
   createdAt: string;
