@@ -27,6 +27,21 @@ export const MaterialesCollection: CollectionConfig = {
       },
     },
     {
+      // Distingue importados del sistema viejo de altas hechas acá.
+      name: 'origen',
+      type: 'select',
+      required: true,
+      defaultValue: 'nuevo',
+      options: [
+        { label: 'Legado', value: 'legado' },
+        { label: 'Nuevo', value: 'nuevo' },
+      ],
+      admin: {
+        description:
+          'Indica si la pieza proviene del sistema viejo o fue dada de alta en el sistema nuevo.',
+      },
+    },
+    {
       // Fecha en que la pieza ingresó al catálogo; algunos registros viejos no la tienen.
       name: 'fecha_alta',
       type: 'date',
@@ -61,7 +76,7 @@ export const MaterialesCollection: CollectionConfig = {
       type: 'text',
       admin: {
         description:
-          'Autor o responsable principal; se permite vacío para conservar registros legados incompletos.',
+          'Autor o responsable principal. Obligatorio en altas nuevas; puede quedar vacío en legado.',
       },
     },
     {
@@ -235,6 +250,24 @@ export const MaterialesCollection: CollectionConfig = {
 
         // Si el catálogo está vacío empieza en 1; con el legado completo continúa desde 12454.
         data.numero_registro = (ultimo.docs[0]?.numero_registro ?? 0) + 1
+        return data
+      },
+      async ({ data, originalDoc }) => {
+        if (!data) {
+          return data
+        }
+
+        // Sin origen en el payload se asume el default de alta nueva.
+        const origen = data.origen ?? originalDoc?.origen ?? 'nuevo'
+
+        if (origen === 'nuevo') {
+          const autor = data.autor ?? originalDoc?.autor
+
+          if (typeof autor !== 'string' || !autor.trim()) {
+            throw new Error('El autor es obligatorio en un material nuevo.')
+          }
+        }
+
         return data
       },
     ],

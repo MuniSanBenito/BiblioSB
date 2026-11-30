@@ -213,6 +213,10 @@ export interface Materiale {
    */
   numero_registro?: number | null;
   /**
+   * Indica si la pieza proviene del sistema viejo o fue dada de alta en el sistema nuevo.
+   */
+  origen: 'legado' | 'nuevo';
+  /**
    * Fecha en que la pieza ingresó al catálogo; puede quedar vacía si no se conoce.
    */
   fecha_alta?: string | null;
@@ -225,7 +229,7 @@ export interface Materiale {
    */
   titulo: string;
   /**
-   * Autor o responsable principal; se permite vacío para conservar registros legados incompletos.
+   * Autor o responsable principal. Obligatorio en altas nuevas; puede quedar vacío en legado.
    */
   autor?: string | null;
   /**
@@ -617,6 +621,7 @@ export interface IdiomasSelect<T extends boolean = true> {
  */
 export interface MaterialesSelect<T extends boolean = true> {
   numero_registro?: T;
+  origen?: T;
   fecha_alta?: T;
   signatura?: T;
   titulo?: T;
