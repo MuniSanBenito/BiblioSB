@@ -45,6 +45,29 @@ export const SociosCollection: CollectionConfig = {
       },
     },
     {
+      // Discriminante: persona (ciudadano) o área (departamento). Legado puede quedar vacío.
+      name: 'vinculo',
+      type: 'select',
+      options: [
+        { label: 'Ciudadano', value: 'ciudadano' },
+        { label: 'Departamento', value: 'departamento' },
+      ],
+      admin: {
+        description:
+          'Indica si el socio es una persona vinculada al padrón externo o un área municipal. Puede quedar vacío en socios legados todavía sin vincular.',
+      },
+    },
+    {
+      // Relación local al área; se usa cuando vinculo es departamento.
+      name: 'departamento',
+      type: 'relationship',
+      relationTo: 'departamentos',
+      admin: {
+        description:
+          'Área municipal de esta colección cuando el vínculo es departamento. Los datos vivos del área salen de ese registro, no del socio. Vacío si el socio es persona o aún no está vinculado.',
+      },
+    },
+    {
       // Permite distinguir los socios importados de los creados en el sistema nuevo.
       name: 'origen',
       type: 'select',

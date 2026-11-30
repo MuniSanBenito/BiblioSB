@@ -413,6 +413,14 @@ export interface Socio {
    */
   ciudadano_id?: string | null;
   /**
+   * Indica si el socio es una persona vinculada al padrón externo o un área municipal. Puede quedar vacío en socios legados todavía sin vincular.
+   */
+  vinculo?: ('ciudadano' | 'departamento') | null;
+  /**
+   * Área municipal de esta colección cuando el vínculo es departamento. Los datos vivos del área salen de ese registro, no del socio. Vacío si el socio es persona o aún no está vinculado.
+   */
+  departamento?: (string | null) | Departamento;
+  /**
    * Indica si el registro proviene del sistema viejo o fue creado en el sistema nuevo.
    */
   origen: 'legado' | 'nuevo';
@@ -663,6 +671,8 @@ export interface SociosSelect<T extends boolean = true> {
   dni?: T;
   numero_socio_legado?: T;
   ciudadano_id?: T;
+  vinculo?: T;
+  departamento?: T;
   origen?: T;
   apellido?: T;
   nombre?: T;
