@@ -50,7 +50,10 @@ export default buildConfig({
   }),
   sharp,
   plugins: [],
-  // Tema fijo de migración: vacío/basura en legado apunta acá.
+  // Asegura el tema "SIN CLASIFICAR" al arrancar Payload.
+  // En la migración de Libros.csv, celdas de tema vacías o basura
+  // se relacionan a este registro (ver MIGRATION.md §2.2 y §5.4).
+  // Idempotente: si ya existe, no crea otro.
   onInit: async (payload) => {
     const nombre = 'SIN CLASIFICAR'
 
