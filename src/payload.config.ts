@@ -50,4 +50,25 @@ export default buildConfig({
   }),
   sharp,
   plugins: [],
+  // Tema fijo de migración: vacío/basura en legado apunta acá.
+  onInit: async (payload) => {
+    const nombre = 'SIN CLASIFICAR'
+
+    const existente = await payload.find({
+      collection: 'temas',
+      where: { nombre: { equals: nombre } },
+      limit: 1,
+      overrideAccess: true,
+    })
+
+    if (existente.docs.length > 0) {
+      return
+    }
+
+    await payload.create({
+      collection: 'temas',
+      data: { nombre, activo: true },
+      overrideAccess: true,
+    })
+  },
 })
