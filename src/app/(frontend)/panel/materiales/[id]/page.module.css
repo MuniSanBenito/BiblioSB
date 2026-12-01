@@ -1,0 +1,34 @@
+/* Ficha de lectura: volver, título y datos. */
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.back {
+  margin: 0;
+}
+
+.back a {
+  color: var(--color-forest);
+  font-weight: 700;
+}
+
+.estado {
+  margin: 0;
+}
+
+.dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.dl dt {
+  font-weight: 700;
+}
+
+.dl dd {
+  margin: 0;
+}
