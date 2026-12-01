@@ -13,3 +13,11 @@ export const catalogosAccess: CollectionConfig['access'] = {
   update: isAdmin,
   delete: () => false,
 }
+
+// Materiales, socios y préstamos: ambos roles leen y escriben; nadie borra.
+export const staffAccess: CollectionConfig['access'] = {
+  read: isLoggedIn,
+  create: isLoggedIn,
+  update: isLoggedIn,
+  delete: () => false,
+}

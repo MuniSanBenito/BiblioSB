@@ -1,4 +1,5 @@
 // Cada documento representa una pieza física, no una obra abstracta o una cantidad de stock.
+import { staffAccess } from '@/access/catalogos'
 import type { CollectionConfig } from 'payload'
 
 export const MaterialesCollection: CollectionConfig = {
@@ -8,10 +9,8 @@ export const MaterialesCollection: CollectionConfig = {
     description:
       'Catálogo e inventario de cada pieza física de la biblioteca, incluidos libros y otros soportes.',
   },
-  access: {
-    // La baja se marca en la ficha para no perder sus préstamos ni su historial.
-    delete: () => false,
-  },
+  // Baja lógica en la ficha; no se borra historial.
+  access: staffAccess,
   fields: [
     {
       // Número histórico y código que identifica una pieza individual.
