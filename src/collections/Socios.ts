@@ -198,6 +198,33 @@ export const SociosCollection: CollectionConfig = {
           throw new Error('Seleccioná un grupo para el socio.')
         }
 
+        const origen = data.origen ?? originalDoc?.origen ?? 'nuevo'
+        const ciudadanoId = data.ciudadano_id ?? originalDoc?.ciudadano_id
+        const departamento = data.departamento ?? originalDoc?.departamento
+        const ciudadanoIdOk = typeof ciudadanoId === 'string' && Boolean(ciudadanoId.trim())
+        const departamentoOk = Boolean(departamento)
+
+        // Alta nueva de persona: hay que elegir un ciudadano; el área usa vinculo departamento.
+        if (operation === 'create' && origen === 'nuevo' && vinculo !== 'departamento') {
+          if (vinculo !== 'ciudadano') {
+            throw new Error('Una persona nueva debe vincularse a un ciudadano.')
+          }
+        }
+
+        if (vinculo === 'ciudadano') {
+          if (!ciudadanoIdOk) {
+            throw new Error('Indicá el ciudadano vinculado al socio.')
+          }
+
+          data.departamento = null
+        } else if (vinculo === 'departamento') {
+          if (!departamentoOk) {
+            throw new Error('Seleccioná un departamento.')
+          }
+
+          data.ciudadano_id = null
+        }
+
         return data
       },
     ],
