@@ -1,17 +1,14 @@
-import { globalSdk } from '@/lib/payload/global-sdk'
+import { loadMaterialCatalog, relationId } from '@/app/(frontend)/panel/materiales/catalog'
 import { payload } from '@/lib/payload/server'
+import { socioEtiqueta } from '@/lib/socio-etiqueta'
+import { MaterialCirculacion } from '@/ui/organisms/material-circulacion/material-circulacion'
+import { MaterialEditForm } from '@/ui/organisms/material-edit-form/material-edit-form'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import styles from './page.module.css'
 
 type PageProps = {
   params: Promise<{ id: string }>
-}
-
-function relationId(value: unknown): string | undefined {
-  if (typeof value === 'string' && value) return value
-  if (typeof value === 'number') return String(value)
-  return undefined
 }
 
 function cell(value: string | number | null | undefined) {
@@ -26,6 +23,8 @@ function fechaCorta(value: string | null | undefined) {
 
 const MATERIAL_SELECT = {
   numero_registro: true,
+  origen: true,
+  fecha_alta: true,
   titulo: true,
   autor: true,
   autor2: true,
@@ -36,59 +35,14 @@ const MATERIAL_SELECT = {
   edicion: true,
   lugar_impresion: true,
   anio_impresion: true,
+  temas: true,
+  idioma: true,
+  soporte: true,
   enlace: true,
   notas: true,
   dado_de_baja: true,
   no_prestable: true,
 } as const
-
-async function socioEtiqueta(socioRef: unknown): Promise<string> {
-  const socioID = relationId(socioRef)
-  if (!socioID) return 'Socio'
-
-  const socio = await payload.findByID({
-    collection: 'socios',
-    id: socioID,
-    depth: 0,
-    overrideAccess: true,
-    select: {
-      numero_socio_legado: true,
-      vinculo: true,
-      ciudadano_id: true,
-      departamento: true,
-    },
-  })
-
-  if (socio.vinculo === 'departamento') {
-    const departamentoID = relationId(socio.departamento)
-    if (departamentoID) {
-      const departamento = await payload.findByID({
-        collection: 'departamentos',
-        id: departamentoID,
-        depth: 0,
-        overrideAccess: true,
-        select: { nombre: true },
-      })
-      if (departamento.nombre) return departamento.nombre
-    }
-  }
-
-  if (socio.vinculo === 'ciudadano' && socio.ciudadano_id) {
-    try {
-      const ciudadano = (await globalSdk.findByID({
-        collection: 'contribuyentes',
-        id: socio.ciudadano_id,
-        select: { nombre: true },
-      })) as { nombre?: string | null }
-      if (ciudadano.nombre?.trim()) return ciudadano.nombre.trim()
-    } catch {
-      // Padrón externo no disponible: se usa el número de socio legado.
-    }
-  }
-
-  if (socio.numero_socio_legado != null) return String(socio.numero_socio_legado)
-  return 'Socio'
-}
 
 export default async function Page({ params }: PageProps) {
   const { id } = await params
@@ -106,69 +60,121 @@ export default async function Page({ params }: PageProps) {
     notFound()
   }
 
+  const catalog = await loadMaterialCatalog()
+  const temaIDs = (material.temas ?? []).flatMap((tema) => {
+    const temaID = relationId(tema)
+    return temaID ? [temaID] : []
+  })
+
+  // Temas inactivos que ya están en la ficha siguen visibles para no perderlos.
+  const missingTemas = temaIDs.filter((temaID) => !catalog.temas.some((item) => item.id === temaID))
+  if (missingTemas.length > 0) {
+    const extra = await payload.find({
+      collection: 'temas',
+      depth: 0,
+      limit: missingTemas.length,
+      overrideAccess: true,
+      where: { id: { in: missingTemas } },
+      select: { nombre: true },
+    })
+    catalog.temas = [
+      ...catalog.temas,
+      ...extra.docs.map((doc) => ({ id: String(doc.id), nombre: doc.nombre })),
+    ]
+  }
+
   let estadoTexto = 'En sala'
+  let prestamoAbiertoId: string | undefined
+
+  const prestamos = await payload.find({
+    collection: 'prestamos',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where: {
+      and: [{ material: { equals: id } }, { estado: { equals: 'prestado' } }],
+    },
+    select: {
+      socio: true,
+      fecha_vencimiento: true,
+    },
+  })
+  const prestamoAbierto = prestamos.docs[0]
 
   if (material.dado_de_baja) {
     estadoTexto = 'Dado de baja'
   } else if (material.no_prestable) {
     estadoTexto = 'Solo consulta en sala'
-  } else {
-    const prestamos = await payload.find({
-      collection: 'prestamos',
-      depth: 0,
-      limit: 1,
-      overrideAccess: true,
-      where: {
-        and: [{ material: { equals: id } }, { estado: { equals: 'prestado' } }],
-      },
-      select: {
-        socio: true,
-        fecha_vencimiento: true,
-      },
-    })
-
-    const prestamoAbierto = prestamos.docs[0]
-    if (prestamoAbierto) {
-      const socio = await socioEtiqueta(prestamoAbierto.socio)
-      estadoTexto = `Prestado · ${socio} · vence ${fechaCorta(prestamoAbierto.fecha_vencimiento)}`
+  } else if (prestamoAbierto) {
+    prestamoAbiertoId = String(prestamoAbierto.id)
+    const socioID = relationId(prestamoAbierto.socio)
+    let socioLabel = 'Socio'
+    if (socioID) {
+      try {
+        const socio = await payload.findByID({
+          collection: 'socios',
+          id: socioID,
+          depth: 0,
+          overrideAccess: true,
+          select: {
+            numero_socio_legado: true,
+            vinculo: true,
+            ciudadano_id: true,
+            departamento: true,
+          },
+        })
+        socioLabel = (await socioEtiqueta(socio)).label
+      } catch {
+        socioLabel = 'Socio'
+      }
     }
+    estadoTexto = `Prestado · ${socioLabel} · vence ${fechaCorta(prestamoAbierto.fecha_vencimiento)}`
   }
+
+  const puedePrestar = !material.dado_de_baja && !material.no_prestable && !prestamoAbiertoId
 
   return (
     <article className={styles.article}>
       <p className={styles.back}>
         <Link href="/panel/materiales">Volver</Link>
       </p>
-      <h1>{material.titulo}</h1>
+      <h1 id="ficha-material-titulo">{material.titulo}</h1>
       <p className={styles.estado}>{estadoTexto}</p>
-      <dl className={styles.dl}>
-        <dt>Nº registro</dt>
-        <dd>{cell(material.numero_registro)}</dd>
-        <dt>Título</dt>
-        <dd>{cell(material.titulo)}</dd>
-        <dt>Autor</dt>
-        <dd>{cell(material.autor)}</dd>
-        <dt>Autor 2</dt>
-        <dd>{cell(material.autor2)}</dd>
-        <dt>Signatura</dt>
-        <dd>{cell(material.signatura)}</dd>
-        <dt>Editorial</dt>
-        <dd>{cell(material.editorial)}</dd>
-        <dt>ISBN</dt>
-        <dd>{cell(material.isbn)}</dd>
-        <dt>Colección</dt>
-        <dd>{cell(material.coleccion)}</dd>
-        <dt>Edición</dt>
-        <dd>{cell(material.edicion)}</dd>
-        <dt>Lugar de impresión</dt>
-        <dd>{cell(material.lugar_impresion)}</dd>
-        <dt>Año de impresión</dt>
-        <dd>{cell(material.anio_impresion)}</dd>
-        <dt>Enlace</dt>
-        <dd>{cell(material.enlace)}</dd>
-        <dt>Notas</dt>
-        <dd>{cell(material.notas)}</dd>
-      </dl>
+      <MaterialCirculacion
+        materialId={id}
+        puedePrestar={puedePrestar}
+        prestamoAbiertoId={prestamoAbiertoId}
+      />
+      <MaterialEditForm
+        mode="edit"
+        id={id}
+        temaOptions={catalog.temas}
+        idiomaOptions={catalog.idiomas}
+        soporteOptions={catalog.soportes}
+        initial={{
+          numero_registro: material.numero_registro,
+          origen: material.origen,
+          signatura: material.signatura,
+          titulo: material.titulo,
+          autor: material.autor ?? '',
+          autor2: material.autor2 ?? '',
+          editorial: material.editorial ?? '',
+          isbn: material.isbn ?? '',
+          coleccion: material.coleccion ?? '',
+          edicion: material.edicion ?? '',
+          lugar_impresion: material.lugar_impresion ?? '',
+          anio_impresion:
+            cell(material.anio_impresion) === '—' ? '' : String(material.anio_impresion),
+          temas: temaIDs,
+          idioma: relationId(material.idioma) ?? '',
+          soporte: relationId(material.soporte) ?? '',
+          enlace: material.enlace ?? '',
+          notas: material.notas ?? '',
+          fecha_alta: material.fecha_alta ?? '',
+          dado_de_baja: Boolean(material.dado_de_baja),
+          no_prestable: Boolean(material.no_prestable),
+        }}
+      />
     </article>
   )
 }

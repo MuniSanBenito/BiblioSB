@@ -7,3 +7,11 @@
   white-space: nowrap;
   font-weight: 700;
 }
+
+/* El padding vive en el link, como en ciudadanos. */
+.linkCell {
+  padding: 0;
+  border-block-end: 1px solid color-mix(in srgb, var(--color-forest) 25%, transparent);
+  text-align: start;
+  white-space: nowrap;
+}

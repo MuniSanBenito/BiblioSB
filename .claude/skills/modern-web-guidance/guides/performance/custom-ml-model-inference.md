@@ -26,31 +26,33 @@ Request a new adapter each time you create a device, including after device loss
 - The default `maxStorageBufferBindingSize` (128 MiB) and `maxBufferSize` (256 MiB) are enough for most apps. Request larger limits only when your data needs them, and no more than the adapter supports.
 
 ```js
-const LARGE_BUFFER_BYTES = 1024 * 1024 * 1024; // 1 GiB: set this to the largest buffer your app creates
+const LARGE_BUFFER_BYTES = 1024 * 1024 * 1024 // 1 GiB: set this to the largest buffer your app creates
 
 // Returns null when the GPU path isn't available; use the fallback then.
 async function createGpuDevice({ f16 = false, largeBuffers = false } = {}) {
-  if (!('gpu' in navigator)) return null;
+  if (!('gpu' in navigator)) return null
   try {
-    const adapter = await navigator.gpu.requestAdapter(); // New adapter per device
-    if (!adapter) return null;
+    const adapter = await navigator.gpu.requestAdapter() // New adapter per device
+    if (!adapter) return null
     // Only request what's needed. The device enforces exactly the features and limits it
     // was created with, so exceeding a default limit fails on every device, not only on
     // users' devices with lower limits than the development machine.
-    const supportsF16 = f16 && adapter.features.has('shader-f16');
-    const requiredLimits = {};
+    const supportsF16 = f16 && adapter.features.has('shader-f16')
+    const requiredLimits = {}
     if (largeBuffers) {
-      requiredLimits.maxBufferSize = Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxBufferSize);
-      requiredLimits.maxStorageBufferBindingSize =
-        Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxStorageBufferBindingSize);
+      requiredLimits.maxBufferSize = Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxBufferSize)
+      requiredLimits.maxStorageBufferBindingSize = Math.min(
+        LARGE_BUFFER_BYTES,
+        adapter.limits.maxStorageBufferBindingSize,
+      )
     }
     const device = await adapter.requestDevice({
       requiredFeatures: supportsF16 ? ['shader-f16'] : [],
       requiredLimits,
-    });
-    return { device, supportsF16 };
+    })
+    return { device, supportsF16 }
   } catch {
-    return null;
+    return null
   }
 }
 ```
@@ -63,15 +65,15 @@ const device = await adapter.requestDevice({
     maxBufferSize: adapter.limits.maxBufferSize,
     maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
   },
-});
+})
 ```
 
 This guide stores weights as `f16` when the GPU supports it, so it requests `f16`. Small models fit in the default buffer limits; pass `largeBuffers: true` only when the largest weight buffer is bigger than 128 MiB:
 
 ```js
-const gpu = await createGpuDevice({ f16: true, largeBuffers: false });
-if (!gpu) return useCpuFallback();
-const { device, supportsF16 } = gpu;
+const gpu = await createGpuDevice({ f16: true, largeBuffers: false })
+if (!gpu) return useCpuFallback()
+const { device, supportsF16 } = gpu
 ```
 
 ## Choose `f16` or `f32` precision
@@ -106,23 +108,23 @@ Upload static weights once, and per inference call only write the new input.
 ```js
 // Converts f32 values to the GPU storage format, padded to a multiple of 4 bytes.
 function toGpuArray(float32Values, supportsF16) {
-  if (!supportsF16) return float32Values;
-  const length = float32Values.length + (float32Values.length % 2);
+  if (!supportsF16) return float32Values
+  const length = float32Values.length + (float32Values.length % 2)
   if (typeof Float16Array !== 'function') {
-    return toHalfBits(float32Values, length); // See "`Float16Array` fallback"
+    return toHalfBits(float32Values, length) // See "`Float16Array` fallback"
   }
-  const half = new Float16Array(length);
-  half.set(float32Values); // Converts each value to f16
-  return half;
+  const half = new Float16Array(length)
+  half.set(float32Values) // Converts each value to f16
+  return half
 }
 
 function createStorageBuffer(device, data) {
   const buffer = device.createBuffer({
     size: data.byteLength,
     usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-  });
-  device.queue.writeBuffer(buffer, 0, data);
-  return buffer;
+  })
+  device.queue.writeBuffer(buffer, 0, data)
+  return buffer
 }
 ```
 
@@ -132,7 +134,7 @@ This dense layer computes `output = ReLU(W · x + b)`. It reads `f16` or `f32` v
 
 ```js
 function createDenseLayerModule(device, supportsF16) {
-  const header = supportsF16 ? 'enable f16;\nalias wtype = f16;' : 'alias wtype = f32;';
+  const header = supportsF16 ? 'enable f16;\nalias wtype = f16;' : 'alias wtype = f32;'
   return device.createShaderModule({
     code: `
       ${header}
@@ -156,12 +158,15 @@ function createDenseLayerModule(device, supportsF16) {
         outputVec[row] = max(0.0, sum);
       }
     `,
-  });
+  })
 }
 
 // Uniform buffer: [inputSize, outputSize, padding, padding]
-const dimsBuffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-device.queue.writeBuffer(dimsBuffer, 0, new Uint32Array([inputSize, outputSize, 0, 0]));
+const dimsBuffer = device.createBuffer({
+  size: 16,
+  usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+})
+device.queue.writeBuffer(dimsBuffer, 0, new Uint32Array([inputSize, outputSize, 0, 0]))
 ```
 
 This kernel is written for the first layer of a network. For later layers, read `inputVec` as `f32`, because each layer writes `f32` output. Skip ReLU on the output layer, for example with a `relu` flag in `Dims` and `select(sum, max(0.0, sum), dims.relu == 1u)`.
@@ -176,40 +181,40 @@ Run weight loading and inference in a dedicated module Worker so input, scrollin
 
 ```js
 // main.js
-const worker = new Worker(new URL('./inference-worker.js', import.meta.url), { type: 'module' });
-worker.addEventListener('message', ({ data }) => renderResult(data.output));
-runButton.addEventListener('click', () => worker.postMessage({ type: 'infer', input }));
+const worker = new Worker(new URL('./inference-worker.js', import.meta.url), { type: 'module' })
+worker.addEventListener('message', ({ data }) => renderResult(data.output))
+runButton.addEventListener('click', () => worker.postMessage({ type: 'infer', input }))
 ```
 
 ```js
 // inference-worker.js
-let modelPromise = null; // Weights, plus the GPU resources or null for the CPU fallback
-let queue = Promise.resolve();
+let modelPromise = null // Weights, plus the GPU resources or null for the CPU fallback
+let queue = Promise.resolve()
 
 self.addEventListener('message', ({ data }) => {
-  if (data.type !== 'infer') return;
+  if (data.type !== 'infer') return
   // Run one inference at a time: the staging buffer can't be mapped twice at once.
-  queue = queue.then(() => infer(data.input));
-});
+  queue = queue.then(() => infer(data.input))
+})
 
 async function infer(input) {
-  modelPromise ??= loadModel(); // Weights, device, and pipeline: created once, on demand
+  modelPromise ??= loadModel() // Weights, device, and pipeline: created once, on demand
   try {
-    const model = await modelPromise;
-    let output = null;
+    const model = await modelPromise
+    let output = null
     if (model.gpu) {
       try {
-        output = await model.gpu.run(input);
+        output = await model.gpu.run(input)
       } catch {
-        model.gpu.device.destroy(); // Release GPU memory, and stop using the GPU path
-        model.gpu = null;
+        model.gpu.device.destroy() // Release GPU memory, and stop using the GPU path
+        model.gpu = null
       }
     }
-    output ??= runOnCpu(model.weights, input); // denseLayerOnCpu() for each layer
-    self.postMessage({ type: 'result', output });
+    output ??= runOnCpu(model.weights, input) // denseLayerOnCpu() for each layer
+    self.postMessage({ type: 'result', output })
   } catch (err) {
-    modelPromise = null; // Loading the weights failed: allow a retry
-    self.postMessage({ type: 'error', message: err.message });
+    modelPromise = null // Loading the weights failed: allow a retry
+    self.postMessage({ type: 'error', message: err.message })
   }
 }
 ```
@@ -229,34 +234,34 @@ GPU setup and execution can fail after detection succeeds. Most WebGPU calls don
 
 ```js
 // Setup: check limits, then capture allocation and validation errors.
-const maxBytes = Math.min(device.limits.maxBufferSize, device.limits.maxStorageBufferBindingSize);
-if (data.byteLength > maxBytes) return useFallback();
+const maxBytes = Math.min(device.limits.maxBufferSize, device.limits.maxStorageBufferBindingSize)
+if (data.byteLength > maxBytes) return useFallback()
 
-device.pushErrorScope('out-of-memory');
-device.pushErrorScope('validation');
+device.pushErrorScope('out-of-memory')
+device.pushErrorScope('validation')
 const dataBuffer = device.createBuffer({
   size: data.byteLength,
   usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-});
-const validationError = await device.popErrorScope(); // Scopes pop in reverse order
-const oomError = await device.popErrorScope();
-if (validationError || oomError) return useFallback();
-device.queue.writeBuffer(dataBuffer, 0, data); // Write only to a buffer known to be valid
+})
+const validationError = await device.popErrorScope() // Scopes pop in reverse order
+const oomError = await device.popErrorScope()
+if (validationError || oomError) return useFallback()
+device.queue.writeBuffer(dataBuffer, 0, data) // Write only to a buffer known to be valid
 
 // Each run: an invalid command buffer is dropped without an exception.
-device.pushErrorScope('validation');
-device.queue.submit([encoder.finish()]);
-if (await device.popErrorScope()) return useFallback();
+device.pushErrorScope('validation')
+device.queue.submit([encoder.finish()])
+if (await device.popErrorScope()) return useFallback()
 
 // Errors outside any error scope, and device loss. One failure can trigger several of
 // these (a single invalid pass reports errors from both finish() and submit()), so react
 // only while this device is still the active one.
 device.addEventListener('uncapturederror', () => {
-  if (gpu?.device === device) useFallback();
-});
+  if (gpu?.device === device) useFallback()
+})
 device.lost.then((info) => {
-  if (info.reason !== 'destroyed' && gpu?.device === device) useFallback();
-});
+  if (info.reason !== 'destroyed' && gpu?.device === device) useFallback()
+})
 ```
 
 In this snippet, `gpu` holds the active GPU resources after setup succeeds. `useFallback()` switches to the fallback, destroys the device, and sets `gpu` to `null`. Make it safe to call more than once, for example with a flag that records that the fallback is already active.
@@ -294,13 +299,13 @@ When `'gpu' in navigator` is false, `requestAdapter()` resolves to `null`, or GP
 
 ```js
 function denseLayerOnCpu(weights, inputVec, biasVec, inputSize, outputSize) {
-  const out = new Float32Array(outputSize);
+  const out = new Float32Array(outputSize)
   for (let row = 0; row < outputSize; row++) {
-    let sum = biasVec[row];
-    for (let col = 0; col < inputSize; col++) sum += weights[row * inputSize + col] * inputVec[col];
-    out[row] = Math.max(0, sum);
+    let sum = biasVec[row]
+    for (let col = 0; col < inputSize; col++) sum += weights[row * inputSize + col] * inputVec[col]
+    out[row] = Math.max(0, sum)
   }
-  return out;
+  return out
 }
 ```
 
@@ -320,17 +325,19 @@ If your Baseline target doesn't include `Float16Array`, convert `f32` values to 
 // Truncates the mantissa and flushes values too small for f16 to zero, which is
 // acceptable for most GPU data. Unlike Float16Array, NaN becomes Infinity.
 function toHalfBits(float32Values, length = float32Values.length + (float32Values.length % 2)) {
-  const bits = new Uint16Array(length);
-  const u32 = new Uint32Array(new Float32Array(float32Values).buffer);
+  const bits = new Uint16Array(length)
+  const u32 = new Uint32Array(new Float32Array(float32Values).buffer)
   for (let i = 0; i < u32.length; i++) {
-    const x = u32[i];
-    const sign = (x >>> 16) & 0x8000;
-    const exp = ((x >>> 23) & 0xff) - 112; // Re-bias the exponent: 127 - 15
-    if (exp <= 0) bits[i] = sign; // Too small: signed zero
-    else if (exp >= 31) bits[i] = sign | 0x7c00; // Too large: infinity
-    else bits[i] = sign | (exp << 10) | ((x >>> 13) & 0x3ff);
+    const x = u32[i]
+    const sign = (x >>> 16) & 0x8000
+    const exp = ((x >>> 23) & 0xff) - 112 // Re-bias the exponent: 127 - 15
+    if (exp <= 0)
+      bits[i] = sign // Too small: signed zero
+    else if (exp >= 31)
+      bits[i] = sign | 0x7c00 // Too large: infinity
+    else bits[i] = sign | (exp << 10) | ((x >>> 13) & 0x3ff)
   }
-  return bits;
+  return bits
 }
 ```
 

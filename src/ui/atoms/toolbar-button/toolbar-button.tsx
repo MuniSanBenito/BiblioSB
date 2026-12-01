@@ -7,6 +7,7 @@ type ToolbarButtonProps = {
   type?: 'submit' | 'button'
   variant?: 'primary' | 'secondary'
   disabled?: boolean
+  onClick?: () => void
 }
 
 export function ToolbarButton({
@@ -14,12 +15,14 @@ export function ToolbarButton({
   type = 'submit',
   variant = 'primary',
   disabled = false,
+  onClick,
 }: ToolbarButtonProps) {
   return (
     <button
       className={variant === 'secondary' ? styles.secondary : styles.button}
       type={type}
       disabled={disabled}
+      onClick={onClick}
     >
       {children}
     </button>

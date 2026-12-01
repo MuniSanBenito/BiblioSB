@@ -57,7 +57,7 @@ MANDATORY: Put the pseudo-element on a parent of the faded element, not on the f
   --blur: 0.1em;
   /* How far the pseudo-element extends past the text */
   --bleed: calc(2 * var(--blur));
-  content: "";
+  content: '';
   position: absolute;
   inset-inline: calc(-1 * var(--bleed));
   inset-block-end: calc(-1 * var(--bleed));

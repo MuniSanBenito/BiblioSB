@@ -1,0 +1,28 @@
+/* Acciones de circulación en la ficha de material. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--color-forest) 28%, transparent);
+  border-radius: 0.375rem;
+}
+
+.legend {
+  color: var(--color-forest);
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

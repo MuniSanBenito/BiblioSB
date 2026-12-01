@@ -23,9 +23,7 @@ Use a wrapper to hold both the visual ring and the optional center content. The 
   <progress value="75" max="100" aria-label="Task progress" class="progress-ring"></progress>
   <!-- Optional: Content to display in the center. Hidden from assistive
        technologies because it repeats the value of the <progress> element. -->
-  <div class="progress-ring-content" aria-hidden="true">
-    75%
-  </div>
+  <div class="progress-ring-content" aria-hidden="true">75%</div>
 </div>
 ```
 
@@ -36,6 +34,7 @@ If the center content shows the value in another form, such as "3 of 5 files" or
 ### 2. Styles
 
 #### Hiding Native UI
+
 To style the `<progress>` element as a progress ring, first hide the default browser styling for progress bars.
 
 ```css
@@ -81,10 +80,7 @@ progress.progress-ring {
   transition: --value 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
 
-  background: conic-gradient(
-    var(--fill-color) calc(var(--value) * 1%),
-    var(--track-color) 0
-  );
+  background: conic-gradient(var(--fill-color) calc(var(--value) * 1%), var(--track-color) 0);
 
   /* MANDATORY: Clip the background to the border-area. */
   background-clip: border-area;
@@ -109,10 +105,9 @@ You can also use a `radial-gradient` to make rounded end caps.
 
 #### Enable smooth transitions with `@property`
 
-To animate the progress ring smoothly when the value changes, register `--value` as a numeric custom property. 
+To animate the progress ring smoothly when the value changes, register `--value` as a numeric custom property.
 
 Users with motion sensitivities may find the transition between values disorienting. Respect the `prefers-reduced-motion` media query by having a 0 second (immediate) duration by default, and setting a longer time for users with no preference.
-
 
 ```css
 @property --value {
@@ -127,7 +122,6 @@ progress.progress-ring {
     transition-duration: 0.4s;
   }
 }
-
 ```
 
 ### 3. Progress Updates
@@ -140,7 +134,7 @@ You can use the CSS attribute selector to automatically update the ring's appear
 
 ```css
 /* Change the fill color to green when the progress reaches 100% */
-progress.progress-ring[value="100"] {
+progress.progress-ring[value='100'] {
   --fill-color: #10b981;
 }
 ```
@@ -184,13 +178,13 @@ Unsupported in: Safari.
 For browsers that don't support the `attr()` CSS function for any property, use a `MutationObserver` to automatically sync the `value` attribute to the `--value` custom property.
 
 ```js
-if (!CSS.supports("width: attr(value type(<number>))")) {
+if (!CSS.supports('width: attr(value type(<number>))')) {
   const observer = new MutationObserver(() => {
-    progress.style.setProperty("--value", progress.getAttribute("value"));
-  });
+    progress.style.setProperty('--value', progress.getAttribute('value'))
+  })
   observer.observe(progress, {
     attributes: true,
-    attributeFilter: ["value"],
-  });
+    attributeFilter: ['value'],
+  })
 }
 ```

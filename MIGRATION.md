@@ -66,10 +66,10 @@ Collections: `temas`, `idiomas`, `soportes`, `grupos`, `departamentos`.
 
 Discriminante (no relation polimórfica de Payload: el ciudadano es **otra instancia**):
 
-| `vinculo`       | Campo obligatorio                         |
-|-----------------|-------------------------------------------|
-| `ciudadano`     | `ciudadano_id` (texto → ID externo)       |
-| `departamento`  | relación a collection local `departamentos` |
+| `vinculo`      | Campo obligatorio                           |
+| -------------- | ------------------------------------------- |
+| `ciudadano`    | `ciudadano_id` (texto → ID externo)         |
+| `departamento` | relación a collection local `departamentos` |
 
 Reglas:
 
@@ -111,11 +111,11 @@ Reglas:
 
 Corrección respecto a una confusión temprana: el manual mapea tres claves de Biblio a roles web. **No** se implementa Consulta. Los otros dos sí, con jerarquía clara (no “bibliotecaria” como cargo intermedio mal nombrado).
 
-| Manual Biblio     | Rol web              | ¿V1? |
-|-------------------|----------------------|------|
-| Bibliotecario     | **Administración**   | Sí   |
-| Ayudante          | **Mostrador**        | Sí   |
-| Alumno / Consulta | (no aplica)          | **No** |
+| Manual Biblio     | Rol web            | ¿V1?   |
+| ----------------- | ------------------ | ------ |
+| Bibliotecario     | **Administración** | Sí     |
+| Ayudante          | **Mostrador**      | Sí     |
+| Alumno / Consulta | (no aplica)        | **No** |
 
 - Valores en código: `admin` | `mostrador`.
 - Etiquetas UI: **Administración** | **Mostrador**.
@@ -123,16 +123,16 @@ Corrección respecto a una confusión temprana: el manual mapea tres claves de B
 
 #### Permisos v1
 
-| Capacidad | Administración | Mostrador |
-|-----------|:--------------:|:---------:|
-| Buscar / fichas / historiales | sí | sí |
-| Alta y edición de material y socio (formularios completos) | sí | sí |
-| Prestar / renovar / devolver / anular | sí | sí |
-| Listado **Préstamos** (filtros, incl. vencidos) | sí | sí |
-| Vincular socio ↔ ciudadano | sí | sí |
-| Ciudadanos (padrón externo, panel existente) | sí | sí |
-| ABM grupos / temas / idiomas / soportes / departamentos | sí | **no** (solo elegir en formularios) |
-| Usuarios del panel (altas, roles, claves) | sí | **no** |
+| Capacidad                                                  | Administración |              Mostrador              |
+| ---------------------------------------------------------- | :------------: | :---------------------------------: |
+| Buscar / fichas / historiales                              |       sí       |                 sí                  |
+| Alta y edición de material y socio (formularios completos) |       sí       |                 sí                  |
+| Prestar / renovar / devolver / anular                      |       sí       |                 sí                  |
+| Listado **Préstamos** (filtros, incl. vencidos)            |       sí       |                 sí                  |
+| Vincular socio ↔ ciudadano                                 |       sí       |                 sí                  |
+| Ciudadanos (padrón externo, panel existente)               |       sí       |                 sí                  |
+| ABM grupos / temas / idiomas / soportes / departamentos    |       sí       | **no** (solo elegir en formularios) |
+| Usuarios del panel (altas, roles, claves)                  |       sí       |               **no**                |
 
 Access de Payload (`access` por collection) **espeja esta matriz**: Mostrador crea/edita materiales, socios y préstamos y **lee** catálogos; Administración además crea/edita catálogos y users. Detalle de pantallas: §6.
 
@@ -155,16 +155,16 @@ Access de Payload (`access` por collection) **espeja esta matriz**: Mostrador cr
 
 Estado del repo al documentar; no es checklist de implementación hecha.
 
-| Área | Hoy | Acuerdo |
-|------|-----|---------|
-| UI de producto | Panel parcial + Payload admin disponible | **Solo `/panel`**; Payload como BaaS |
-| Política préstamo | Global `configuracion-prestamos` + `tipo` A/P/D en socio | Política en `grupos`; sacar Global y `tipo` |
-| Grupo socio | select fijo (VECINO/VECINA/…) | collection `grupos`; semilla Vecino/Docente/Departamento |
-| Socio ↔ persona | `ciudadano_id` opcional; datos personales “vivos” en socio | Discriminante + datos vivos fuera; legado oculto; préstamo **nuevo** bloqueado si persona sin vínculo |
-| Departamentos | lógica en hooks tipo D | collection `departamentos` + `vinculo` |
-| Material | sin `origen`; autor opcional siempre; `en_lista_espera` | `origen`; autor según origen; sacar lista de espera |
-| Préstamo | sin `fecha_anulacion`; política vía Global | `fecha_anulacion`; política vía grupo del socio |
-| Roles | `admin` / `bibliotecaria` | `admin` / `mostrador` (+ matriz §2.6) |
+| Área              | Hoy                                                        | Acuerdo                                                                                               |
+| ----------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| UI de producto    | Panel parcial + Payload admin disponible                   | **Solo `/panel`**; Payload como BaaS                                                                  |
+| Política préstamo | Global `configuracion-prestamos` + `tipo` A/P/D en socio   | Política en `grupos`; sacar Global y `tipo`                                                           |
+| Grupo socio       | select fijo (VECINO/VECINA/…)                              | collection `grupos`; semilla Vecino/Docente/Departamento                                              |
+| Socio ↔ persona   | `ciudadano_id` opcional; datos personales “vivos” en socio | Discriminante + datos vivos fuera; legado oculto; préstamo **nuevo** bloqueado si persona sin vínculo |
+| Departamentos     | lógica en hooks tipo D                                     | collection `departamentos` + `vinculo`                                                                |
+| Material          | sin `origen`; autor opcional siempre; `en_lista_espera`    | `origen`; autor según origen; sacar lista de espera                                                   |
+| Préstamo          | sin `fecha_anulacion`; política vía Global                 | `fecha_anulacion`; política vía grupo del socio                                                       |
+| Roles             | `admin` / `bibliotecaria`                                  | `admin` / `mostrador` (+ matriz §2.6)                                                                 |
 
 ---
 
@@ -174,19 +174,19 @@ Estado del repo al documentar; no es checklist de implementación hecha.
 
 ### 4.1 Qué entra el día 1
 
-| Área | En v1 |
-|------|-------|
-| Auth | Login / logout en panel |
-| Materiales | Buscar, ficha, **formulario completo** de alta/edición, baja lógica, no prestable, copiar ficha |
-| Socios | Buscar, ficha, historial, **formulario completo** de alta (ciudadano o departamento), vincular legado |
-| Circulación | Prestar, renovar, devolver, anular **desde fichas** (material y socio) |
-| Préstamos | Un listado `/panel/prestamos` con búsqueda y filtros (abierto, vencido, cerrado, etc.). El atraso no es pantalla ni entidad aparte |
-| Historiales | En ficha de material y de socio |
-| Ciudadanos | Flujo de padrón ya existente (base del vínculo) |
-| Catálogos | ABM en panel de grupos, temas, idiomas, soportes, departamentos (**solo rol Administración**) |
-| Usuarios staff | ABM en panel (**solo Administración**) |
-| Home | Cuatro números: en sala, prestados, atrasos, socios activos (sin gráficos) |
-| Migración | Carga según §5; ocupación según préstamos abiertos importados |
+| Área           | En v1                                                                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Auth           | Login / logout en panel                                                                                                            |
+| Materiales     | Buscar, ficha, **formulario completo** de alta/edición, baja lógica, no prestable, copiar ficha                                    |
+| Socios         | Buscar, ficha, historial, **formulario completo** de alta (ciudadano o departamento), vincular legado                              |
+| Circulación    | Prestar, renovar, devolver, anular **desde fichas** (material y socio)                                                             |
+| Préstamos      | Un listado `/panel/prestamos` con búsqueda y filtros (abierto, vencido, cerrado, etc.). El atraso no es pantalla ni entidad aparte |
+| Historiales    | En ficha de material y de socio                                                                                                    |
+| Ciudadanos     | Flujo de padrón ya existente (base del vínculo)                                                                                    |
+| Catálogos      | ABM en panel de grupos, temas, idiomas, soportes, departamentos (**solo rol Administración**)                                      |
+| Usuarios staff | ABM en panel (**solo Administración**)                                                                                             |
+| Home           | Cuatro números: en sala, prestados, atrasos, socios activos (sin gráficos)                                                         |
+| Migración      | Carga según §5; ocupación según préstamos abiertos importados                                                                      |
 
 ### 4.2 Qué no entra en v1 (informes y resto)
 
@@ -207,14 +207,14 @@ Estado del repo al documentar; no es checklist de implementación hecha.
 
 ### 5.1 Fuentes en `docs/`
 
-| Archivo | ¿Importar en v1? | Rol |
-|---------|:----------------:|-----|
-| `Libros.csv` | **Sí** | Materiales |
-| `Usuarios.csv` | **Sí** | Socios |
-| `Prestamos.csv` | **Sí** | Préstamos |
-| `socios-candidatos.csv` | **No** | Matching ciudadano; **TODO después** |
-| `Temp_Prestados.csv` | **No** | Vacío / auxiliar |
-| `MARC.csv`, `MARC2.csv` | **No** | Fuera de v1 |
+| Archivo                 | ¿Importar en v1? | Rol                                  |
+| ----------------------- | :--------------: | ------------------------------------ |
+| `Libros.csv`            |      **Sí**      | Materiales                           |
+| `Usuarios.csv`          |      **Sí**      | Socios                               |
+| `Prestamos.csv`         |      **Sí**      | Préstamos                            |
+| `socios-candidatos.csv` |      **No**      | Matching ciudadano; **TODO después** |
+| `Temp_Prestados.csv`    |      **No**      | Vacío / auxiliar                     |
+| `MARC.csv`, `MARC2.csv` |      **No**      | Fuera de v1                          |
 
 Fuente canónica: esos tres CSV en `docs/`. El manual citaba ~12.453 / 675 / 3.275 (~400 abiertos); los archivos reales pueden diferir en conteo — el import usa las filas del CSV, no el número del PDF.
 
@@ -277,13 +277,13 @@ Fuente canónica: esos tres CSV en `docs/`. El manual citaba ~12.453 / 675 / 3.2
 
 ### 6.1 Menú
 
-| Ítem | Ruta (orientativa) | Quién |
-|------|--------------------|-------|
-| Inicio | `/panel` | ambos |
-| Materiales | `/panel/materiales` | ambos |
-| Socios | `/panel/socios` | ambos |
-| Préstamos | `/panel/prestamos` | ambos |
-| Ciudadanos | `/panel/ciudadanos` | ambos |
+| Ítem                                                                      | Ruta (orientativa)                | Quién                   |
+| ------------------------------------------------------------------------- | --------------------------------- | ----------------------- |
+| Inicio                                                                    | `/panel`                          | ambos                   |
+| Materiales                                                                | `/panel/materiales`               | ambos                   |
+| Socios                                                                    | `/panel/socios`                   | ambos                   |
+| Préstamos                                                                 | `/panel/prestamos`                | ambos                   |
+| Ciudadanos                                                                | `/panel/ciudadanos`               | ambos                   |
 | Configuración (grupos, temas, idiomas, soportes, departamentos, usuarios) | p. ej. `/panel/configuracion/...` | **solo Administración** |
 
 No hay ítem “Atrasos” ni “Prestados” aparte: el atraso es un préstamo `prestado` con vencimiento pasado; se filtra en **Préstamos**.
@@ -342,7 +342,8 @@ Queda explícito (no se inventó en la charla; conviene no olvidarlo al implemen
 - [ ] **Mostrador vs edición de ciudadanos:** la matriz da CRUD de socio/material/préstamo; el padrón ya se edita en `/panel/ciudadanos`. Se asume que **ambos roles** siguen usando ese flujo (hace falta para vincular y para datos vivos). Si hay que restringir edición de contribuyentes, no está dicho.
 - [ ] **Varios préstamos abiertos del mismo socio** en ficha: renovar/devolver van por cada fila abierta (implícito).
 - [ ] Prioridad temporal de la segunda etapa (§2.7).
-- [ ] Implementar schema + panel + script de import (§5).
+
+El progreso de implementación vive en §10 (no marcar “todo el schema/panel” aquí).
 
 ---
 
@@ -352,7 +353,7 @@ Queda explícito (no se inventó en la charla; conviene no olvidarlo al implemen
 2. ~~Alcance v1~~ — cerrado (§4).
 3. ~~Migración CSV~~ — cerrado (§5).
 4. ~~UX de panel~~ — cerrado (§6).
-5. **Implementar:** schema → panel → script de import en DB limpia.
+5. **Implementar** según checklist §10: schema (casi listo) → panel → script de import (§5) en DB limpia.
 
 ---
 
@@ -370,4 +371,63 @@ Queda explícito (no se inventó en la charla; conviene no olvidarlo al implemen
 - Roles: **Administración** (`admin`) y **Mostrador** (`mostrador`); no Consulta. Access API = matriz del panel.
 - Migración: `Libros` / `Usuarios` / `Prestamos` en `docs/`; una vez en DB limpia; manda la fila de préstamo; cerrados sin fecha de devolución; temas → SIN CLASIFICAR si vacío/basura; huérfanos omitidos + log; candidatos a ciudadano después.
 - UX: nav dashboard; sin pistola; campos legado invisibles para todos; socio no vinculado se identifica por `numero_socio_legado`.
-- Siguiente: implementar (schema → panel → import).
+- Implementación en curso: ver §10.
+
+---
+
+## 10. Checklist de implementación (progreso)
+
+Actualizar al cerrar cada paso chico. Fuente de verdad de _qué_ hacer: §§2–6. Esta sección solo marca _dónde estamos_.
+
+**Cómo usar en un chat nuevo:** leé este §10 + la sección del doc del paso; un solo ítem por prompt; no reabrir dominio.
+
+### 10.1 Schema / access / seeds
+
+- [x] Collection `grupos`
+- [x] Collection `departamentos`
+- [x] Seed `temas` → **SIN CLASIFICAR** (`onInit`)
+- [x] Roles `admin` | `mostrador` (labels Administración / Mostrador)
+- [x] Socios: `vinculo` + `departamento`
+- [x] Socios: `grupo` → relationship a `grupos`
+- [x] Socios: sacar `tipo` A/P/D
+- [x] Prestamos: tope/días desde grupo del socio (sin Global)
+- [x] Prestamos: `fecha_anulacion`
+- [x] Prestamos: bloquear préstamo nuevo si persona sin `ciudadano_id`
+- [x] Eliminar Global `configuracion-prestamos`
+- [x] Materiales: `origen` + autor obligatorio si `nuevo`
+- [x] Materiales: sacar `en_lista_espera`
+- [x] Materiales: `omr` / `notas2` hidden
+- [x] Socios: `dni` / `apellido` / `nombre` hidden (legado)
+- [x] Access catálogos (solo admin escribe)
+- [x] Access circulación materiales/socios/préstamos (staff)
+- [x] Access `users` (admin escribe; read logueado)
+- [x] Unique `ciudadano_id` y `departamento` en socios
+- [x] Hook socios: reglas de `vinculo` (ciudadano / departamento / legado)
+- [x] Seed grupos Vecino / Docente / Departamento (`onInit`)
+
+### 10.2 Panel
+
+- [x] Nav §6.1 (Config solo admin; placeholders de rutas)
+- [x] Home: 4 números (§6.2)
+- [x] Materiales: listado + búsqueda + paginación
+- [x] Materiales: ficha `[id]` lectura + estado derivado
+- [x] Materiales: link desde cada fila del listado a la ficha
+- [x] Materiales: alta / edición (formulario completo)
+- [x] Materiales: copiar ficha / baja / no prestable (acciones)
+- [x] Socios: listado + búsqueda + paginación
+- [x] Socios: ficha `[id]` (datos vivos, historial, sin campos legado)
+- [x] Socios: alta / edición / vincular ciudadano de a uno
+- [x] Préstamos: listado + filtros (abierto / vencido / cerrado, etc.)
+- [x] Circulación desde fichas: prestar / renovar / devolver / anular
+- [x] Configuración: ABM grupos, temas, idiomas, soportes, departamentos, usuarios (solo admin)
+- [x] Ciudadanos: ya existe; no reescribir salvo vincular desde ficha de socio
+
+### 10.3 Migración CSV (§5)
+
+- [ ] Script / corrida en DB limpia (orden §5.3)
+- [ ] Log de omisiones e inconsistencias
+- [ ] Post: vincular socios ↔ ciudadanos (TODO; `socios-candidatos.csv` después)
+
+### 10.4 Siguiente paso sugerido
+
+**Migración CSV (§10.3):** script en DB limpia.

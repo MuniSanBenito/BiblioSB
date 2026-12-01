@@ -39,16 +39,28 @@ This example uses full-width horizontal slides. Adapt the slide sizing for a pee
   </div>
 
   <div class="carousel-track" tabindex="0" role="group" aria-label="Slides">
-    <div role="group" aria-roledescription="slide" aria-label="1 of 3"
-        data-marker-name="Go to slide 1">
+    <div
+      role="group"
+      aria-roledescription="slide"
+      aria-label="1 of 3"
+      data-marker-name="Go to slide 1"
+    >
       <h3>Product one</h3>
     </div>
-    <div role="group" aria-roledescription="slide" aria-label="2 of 3"
-        data-marker-name="Go to slide 2">
+    <div
+      role="group"
+      aria-roledescription="slide"
+      aria-label="2 of 3"
+      data-marker-name="Go to slide 2"
+    >
       <h3>Product two</h3>
     </div>
-    <div role="group" aria-roledescription="slide" aria-label="3 of 3"
-        data-marker-name="Go to slide 3">
+    <div
+      role="group"
+      aria-roledescription="slide"
+      aria-label="3 of 3"
+      data-marker-name="Go to slide 3"
+    >
       <h3>Product three</h3>
     </div>
   </div>
@@ -85,7 +97,7 @@ The track is a flex row that scrolls on the inline axis and snaps to slides. Eac
 Position the Previous and Next buttons over the track's start and end edges (a `position: absolute` container with a `z-index` so slides don't cover them, and `pointer-events: none` on the container with `pointer-events: auto` on the buttons so the track stays scrollable between them). Build the marker buttons from the slides' `data-marker-name` values, and style the active one with `[aria-current="true"]`.
 
 ```css
-.carousel-markers button[aria-current="true"] {
+.carousel-markers button[aria-current='true'] {
   background: #0a5; /* example color; any clear contrast with the other markers works */
 }
 ```
@@ -152,8 +164,8 @@ Do not wrap the parking rules in `@supports`.
 ```
 
 ```js
-if (!CSS.supports("order: sibling-count()")) {
-  track.style.setProperty("--children-count", track.children.length);
+if (!CSS.supports('order: sibling-count()')) {
+  track.style.setProperty('--children-count', track.children.length)
 }
 ```
 

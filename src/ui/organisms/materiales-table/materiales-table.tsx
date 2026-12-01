@@ -1,6 +1,7 @@
-// Columnas del listado; sin estado de préstamo ni link a ficha.
+// Columnas del listado; el título abre la ficha.
 import type { Materiale } from '@/payload-types'
 import tableStyles from '@/ui/molecules/data-table/data-table.module.css'
+import Link from 'next/link'
 import styles from './materiales-table.module.css'
 
 type MaterialRow = Pick<Materiale, 'id' | 'numero_registro' | 'titulo' | 'autor' | 'signatura'>
@@ -60,7 +61,11 @@ export function MaterialesTable({ docs }: MaterialesTableProps) {
                 <th className={tableStyles.td} scope="row">
                   {cell(doc.numero_registro)}
                 </th>
-                <td className={tableStyles.td}>{cell(doc.titulo)}</td>
+                <td className={styles.linkCell}>
+                  <Link className={tableStyles.rowLink} href={`/panel/materiales/${doc.id}`}>
+                    {cell(doc.titulo)}
+                  </Link>
+                </td>
                 <td className={tableStyles.td}>{cell(doc.autor)}</td>
                 <td className={tableStyles.td}>{cell(doc.signatura)}</td>
               </tr>

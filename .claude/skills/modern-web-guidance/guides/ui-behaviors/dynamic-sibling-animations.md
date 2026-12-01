@@ -38,10 +38,10 @@ For dynamic lists (or new implementations), use JavaScript to set a 1-based `--s
 
 ```js
 if (!CSS.supports('animation-delay: calc(sibling-index() * 0.1s)')) {
-  const staggerList = document.getElementById('stagger-list');
-  [...staggerList.children].forEach((el, index) => {
-    el.style.setProperty('--sibling-index', index + 1);
-  });
+  const staggerList = document.getElementById('stagger-list')
+  ;[...staggerList.children].forEach((el, index) => {
+    el.style.setProperty('--sibling-index', index + 1)
+  })
 }
 ```
 
@@ -79,8 +79,14 @@ When refactoring an existing `:nth-child()` stagger stylesheet in an environment
 
 /* Gate :nth-child() so its higher specificity doesn't override sibling-index() */
 @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
-  #stagger-list > .item:nth-child(1) { animation-delay: 0.1s; }
-  #stagger-list > .item:nth-child(2) { animation-delay: 0.2s; }
-  #stagger-list > .item:nth-child(3) { animation-delay: 0.3s; }
+  #stagger-list > .item:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  #stagger-list > .item:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  #stagger-list > .item:nth-child(3) {
+    animation-delay: 0.3s;
+  }
 }
 ```

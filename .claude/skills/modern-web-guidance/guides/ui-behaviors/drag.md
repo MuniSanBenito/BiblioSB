@@ -34,31 +34,31 @@ With pointer capture, the movement listeners can remain on the handle:
 
 ```js
 handle.addEventListener('pointerdown', (event) => {
-  const control = event.target.closest('button, input, select, textarea, a');
-  if (event.button !== 0 || (control && control !== handle)) return;
+  const control = event.target.closest('button, input, select, textarea, a')
+  if (event.button !== 0 || (control && control !== handle)) return
 
-  const rect = draggable.getBoundingClientRect();
-  offsetX = event.clientX - rect.left;
-  offsetY = event.clientY - rect.top;
-  handle.setPointerCapture(event.pointerId);
-});
+  const rect = draggable.getBoundingClientRect()
+  offsetX = event.clientX - rect.left
+  offsetY = event.clientY - rect.top
+  handle.setPointerCapture(event.pointerId)
+})
 
 handle.addEventListener('pointermove', (event) => {
-  if (!handle.hasPointerCapture(event.pointerId)) return;
-  handle.classList.add('dragging');
-  moveTo(event.clientX - offsetX, event.clientY - offsetY);
-});
+  if (!handle.hasPointerCapture(event.pointerId)) return
+  handle.classList.add('dragging')
+  moveTo(event.clientX - offsetX, event.clientY - offsetY)
+})
 
 handle.addEventListener('lostpointercapture', () => {
-  handle.classList.remove('dragging');
-});
+  handle.classList.remove('dragging')
+})
 
 function moveTo(left, top) {
-  const maxLeft = Math.max(0, window.innerWidth - draggable.offsetWidth);
-  const maxTop = Math.max(0, window.innerHeight - draggable.offsetHeight);
+  const maxLeft = Math.max(0, window.innerWidth - draggable.offsetWidth)
+  const maxTop = Math.max(0, window.innerHeight - draggable.offsetHeight)
 
-  draggable.style.left = `${Math.max(0, Math.min(left, maxLeft))}px`;
-  draggable.style.top = `${Math.max(0, Math.min(top, maxTop))}px`;
+  draggable.style.left = `${Math.max(0, Math.min(left, maxLeft))}px`
+  draggable.style.top = `${Math.max(0, Math.min(top, maxTop))}px`
 }
 ```
 
@@ -83,6 +83,7 @@ The drag handle that is exposed to assistive technologies must be a dedicated bu
 ```
 
 Ensure the draggable element can also be moved or operated using a single pointer without dragging (for example, clicks or taps). What the UI for this looks like depends on the use case. A few examples:
+
 - Kanban boards: a "move to column" menu or buttons
 - Maps: directional pan buttons
 - Sliders: clicking on the track, and sometimes adjusting the value via a linked `<input>`
@@ -97,9 +98,7 @@ Provide feedback for screen reader users when the draggable element is moved. Us
 Update the region when the draggable element is moved:
 
 ```html
-<div class="visually-hidden" aria-live="polite">
-  [Name of element] moved [new position]
-</div>
+<div class="visually-hidden" aria-live="polite">[Name of element] moved [new position]</div>
 ```
 
 Do not display raw coordinates for the position, prefer a descriptive name (e.g. "docked left", "moved left", "moved up", and so on) or omit it if there is no meaningful description.

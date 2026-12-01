@@ -48,14 +48,14 @@ To run Gemini Nano and associated models, the system needs:
 const options = {
   sourceLanguage: 'es', // Example BCP 47 language code
   targetLanguage: 'fr', // Example BCP 47 language code
-};
+}
 
 // 1. Check availability for the language pair
-const availability = await Translator.availability(options);
+const availability = await Translator.availability(options)
 
 if (availability === 'available') {
   // Model is ready immediately on device
-  const translator = await Translator.create(options);
+  const translator = await Translator.create(options)
 } else if (availability === 'downloadable' || availability === 'downloading') {
   // User gesture is strictly required before create() triggers or attaches to download
   document.getElementById('start-translation-btn').addEventListener('click', async () => {
@@ -63,14 +63,14 @@ if (availability === 'available') {
       ...options,
       monitor(m) {
         m.addEventListener('downloadprogress', (e) => {
-          console.log(`Downloaded ${Math.round(e.loaded * 100)}%`);
-        });
+          console.log(`Downloaded ${Math.round(e.loaded * 100)}%`)
+        })
       },
-    });
-  });
+    })
+  })
 } else if (availability === 'unavailable') {
   // Language pair or hardware unsupported; execute fallback
-  console.warn('Translation model is unavailable on this device.');
+  console.warn('Translation model is unavailable on this device.')
 }
 ```
 
@@ -87,24 +87,22 @@ const translator = await Translator.create({
   targetLanguage: 'fr',
   monitor(m) {
     m.addEventListener('downloadprogress', (e) => {
-      console.log(`Downloaded ${Math.round(e.loaded * 100)}%`);
-    });
+      console.log(`Downloaded ${Math.round(e.loaded * 100)}%`)
+    })
   },
-});
+})
 
-const result = await translator.translate(
-  'Where is the next bus stop, please?',
-);
-console.log(result);
+const result = await translator.translate('Where is the next bus stop, please?')
+console.log(result)
 // Output: "Où est le prochain arrêt de bus, s'il vous plaît ?"
 ```
 
 **Streaming Translation (for long text):**
 
 ```javascript
-const stream = translator.translateStreaming(longText);
+const stream = translator.translateStreaming(longText)
 for await (const chunk of stream) {
-  console.log(chunk);
+  console.log(chunk)
 }
 ```
 

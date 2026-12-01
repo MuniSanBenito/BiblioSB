@@ -1,18 +1,28 @@
-import { payload } from '@/lib/payload/server'
-import { headers } from 'next/headers'
-import { redirect, RedirectType } from 'next/navigation'
+import Link from 'next/link'
+import styles from './page.module.css'
 
-// Solo Administración; Mostrador vuelve al inicio.
-export default async function Page() {
-  const { user } = await payload.auth({ headers: await headers() })
+const ITEMS = [
+  { href: '/panel/configuracion/grupos', label: 'Grupos' },
+  { href: '/panel/configuracion/temas', label: 'Temas' },
+  { href: '/panel/configuracion/idiomas', label: 'Idiomas' },
+  { href: '/panel/configuracion/soportes', label: 'Soportes' },
+  { href: '/panel/configuracion/departamentos', label: 'Departamentos' },
+  { href: '/panel/configuracion/usuarios', label: 'Usuarios' },
+] as const
 
-  if (!user || user.role !== 'admin') {
-    redirect('/panel', RedirectType.replace)
-  }
-
+export default function Page() {
   return (
     <article>
       <h1>Configuración</h1>
+      <nav aria-label="Catálogos">
+        <ul className={styles.list}>
+          {ITEMS.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href}>{item.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </article>
   )
 }

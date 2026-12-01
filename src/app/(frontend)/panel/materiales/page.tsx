@@ -2,7 +2,9 @@ import { payload } from '@/lib/payload/server'
 import { MaterialesPager } from '@/ui/molecules/materiales-pager/materiales-pager'
 import { MaterialesSearchForm } from '@/ui/molecules/materiales-search-form/materiales-search-form'
 import { MaterialesTable } from '@/ui/organisms/materiales-table/materiales-table'
+import Link from 'next/link'
 import type { Where } from 'payload'
+import styles from './page.module.css'
 
 type SearchParams = Promise<{
   q?: string
@@ -68,7 +70,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 
   return (
     <article>
-      <h1>Materiales</h1>
+      <div className={styles.header}>
+        <h1>Materiales</h1>
+        <Link className={styles.nuevo} href="/panel/materiales/nuevo">
+          Nuevo
+        </Link>
+      </div>
       <MaterialesSearchForm q={q} limit={limit} />
       <MaterialesTable docs={result.docs} />
       <MaterialesPager

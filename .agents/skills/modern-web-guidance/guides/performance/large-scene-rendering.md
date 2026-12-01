@@ -34,31 +34,33 @@ Request a new adapter each time you create a device, including after device loss
 - The default `maxStorageBufferBindingSize` (128 MiB) and `maxBufferSize` (256 MiB) are enough for most apps. Request larger limits only when your data needs them, and no more than the adapter supports.
 
 ```js
-const LARGE_BUFFER_BYTES = 1024 * 1024 * 1024; // 1 GiB: set this to the largest buffer your app creates
+const LARGE_BUFFER_BYTES = 1024 * 1024 * 1024 // 1 GiB: set this to the largest buffer your app creates
 
 // Returns null when the GPU path isn't available; use the fallback then.
 async function createGpuDevice({ f16 = false, largeBuffers = false } = {}) {
-  if (!('gpu' in navigator)) return null;
+  if (!('gpu' in navigator)) return null
   try {
-    const adapter = await navigator.gpu.requestAdapter(); // New adapter per device
-    if (!adapter) return null;
+    const adapter = await navigator.gpu.requestAdapter() // New adapter per device
+    if (!adapter) return null
     // Only request what's needed. The device enforces exactly the features and limits it
     // was created with, so exceeding a default limit fails on every device, not only on
     // users' devices with lower limits than the development machine.
-    const supportsF16 = f16 && adapter.features.has('shader-f16');
-    const requiredLimits = {};
+    const supportsF16 = f16 && adapter.features.has('shader-f16')
+    const requiredLimits = {}
     if (largeBuffers) {
-      requiredLimits.maxBufferSize = Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxBufferSize);
-      requiredLimits.maxStorageBufferBindingSize =
-        Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxStorageBufferBindingSize);
+      requiredLimits.maxBufferSize = Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxBufferSize)
+      requiredLimits.maxStorageBufferBindingSize = Math.min(
+        LARGE_BUFFER_BYTES,
+        adapter.limits.maxStorageBufferBindingSize,
+      )
     }
     const device = await adapter.requestDevice({
       requiredFeatures: supportsF16 ? ['shader-f16'] : [],
       requiredLimits,
-    });
-    return { device, supportsF16 };
+    })
+    return { device, supportsF16 }
   } catch {
-    return null;
+    return null
   }
 }
 ```
@@ -71,23 +73,23 @@ const device = await adapter.requestDevice({
     maxBufferSize: adapter.limits.maxBufferSize,
     maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
   },
-});
+})
 ```
 
 The default limits are enough for this guide, and it doesn't use `f16`, so don't request either:
 
 ```js
-const gpu = await createGpuDevice({ f16: false, largeBuffers: false });
-if (!gpu) return useFallbackRenderer();
-const { device } = gpu;
-const presentationFormat = navigator.gpu.getPreferredCanvasFormat();
+const gpu = await createGpuDevice({ f16: false, largeBuffers: false })
+if (!gpu) return useFallbackRenderer()
+const { device } = gpu
+const presentationFormat = navigator.gpu.getPreferredCanvasFormat()
 ```
 
 Create the pipelines, buffers, and bind groups first, and get the WebGPU canvas context only after they succeed. A canvas that already has a WebGPU context returns `null` from `getContext('webgl2')` and `getContext('2d')`, so the fallback renderer can't use it:
 
 ```js
-const context = canvas.getContext('webgpu');
-context.configure({ device, format: presentationFormat });
+const context = canvas.getContext('webgpu')
+context.configure({ device, format: presentationFormat })
 ```
 
 ## Record the render bundle
@@ -103,31 +105,32 @@ This example binds the shared camera uniforms once at `@group(0)` and each objec
 
 ```js
 async function recordSceneBundle(device, format, cameraBindGroup, objects) {
-  device.pushErrorScope('validation');
+  device.pushErrorScope('validation')
   const encoder = device.createRenderBundleEncoder({
     colorFormats: [format],
     // Add depthStencilFormat and sampleCount if the render pass uses them.
-  });
-  encoder.setBindGroup(0, cameraBindGroup); // Shared camera uniforms
+  })
+  encoder.setBindGroup(0, cameraBindGroup) // Shared camera uniforms
 
-  let pipeline = null;
-  let mesh = null;
-  for (const object of objects) { // Sorted by pipeline, then mesh
+  let pipeline = null
+  let mesh = null
+  for (const object of objects) {
+    // Sorted by pipeline, then mesh
     if (object.pipeline !== pipeline) {
-      pipeline = object.pipeline;
-      encoder.setPipeline(pipeline);
+      pipeline = object.pipeline
+      encoder.setPipeline(pipeline)
     }
     if (object.mesh !== mesh) {
-      mesh = object.mesh;
-      encoder.setVertexBuffer(0, mesh.vertexBuffer);
+      mesh = object.mesh
+      encoder.setVertexBuffer(0, mesh.vertexBuffer)
     }
-    encoder.setBindGroup(1, object.bindGroup); // Per-object uniforms
-    encoder.draw(mesh.vertexCount);
+    encoder.setBindGroup(1, object.bindGroup) // Per-object uniforms
+    encoder.draw(mesh.vertexCount)
   }
 
-  const bundle = encoder.finish();
-  if (await device.popErrorScope()) return null; // Use the fallback renderer
-  return bundle;
+  const bundle = encoder.finish()
+  if (await device.popErrorScope()) return null // Use the fallback renderer
+  return bundle
 }
 ```
 
@@ -138,29 +141,31 @@ Each frame, write the data that changed into the buffers the bundle already uses
 ```js
 function renderFrame() {
   // Changing buffer contents doesn't require re-recording the bundle.
-  device.queue.writeBuffer(cameraUniformBuffer, 0, cameraMatrixData);
+  device.queue.writeBuffer(cameraUniformBuffer, 0, cameraMatrixData)
 
-  const commandEncoder = device.createCommandEncoder();
+  const commandEncoder = device.createCommandEncoder()
   const renderPass = commandEncoder.beginRenderPass({
-    colorAttachments: [{
-      view: context.getCurrentTexture().createView(),
-      clearValue: { r: 0.05, g: 0.08, b: 0.14, a: 1 },
-      loadOp: 'clear',
-      storeOp: 'store',
-    }],
-  });
+    colorAttachments: [
+      {
+        view: context.getCurrentTexture().createView(),
+        clearValue: { r: 0.05, g: 0.08, b: 0.14, a: 1 },
+        loadOp: 'clear',
+        storeOp: 'store',
+      },
+    ],
+  })
 
-  renderPass.executeBundles([sceneBundle]); // Replays every recorded draw call
+  renderPass.executeBundles([sceneBundle]) // Replays every recorded draw call
 
   // A regular draw call after the bundle must set its state again.
-  renderPass.setPipeline(highlightPipeline);
-  renderPass.setBindGroup(0, cameraBindGroup);
-  renderPass.setBindGroup(1, selectionBindGroup);
-  renderPass.setVertexBuffer(0, selectionMesh.vertexBuffer);
-  renderPass.draw(selectionMesh.vertexCount);
+  renderPass.setPipeline(highlightPipeline)
+  renderPass.setBindGroup(0, cameraBindGroup)
+  renderPass.setBindGroup(1, selectionBindGroup)
+  renderPass.setVertexBuffer(0, selectionMesh.vertexBuffer)
+  renderPass.draw(selectionMesh.vertexCount)
 
-  renderPass.end();
-  device.queue.submit([commandEncoder.finish()]);
+  renderPass.end()
+  device.queue.submit([commandEncoder.finish()])
 }
 ```
 
@@ -222,20 +227,20 @@ The vertex shader reads the object's index from the visible list with `visible[i
 The bundle records `setIndexBuffer()` for the mesh before `drawIndexedIndirect()`. Each frame, JavaScript writes the new frustum planes, runs the compute pass, and replays the bundle that contains `drawIndexedIndirect(argsBuffer, 0)`:
 
 ```js
-device.queue.writeBuffer(planesBuffer, 0, frustumPlanes);
-device.queue.writeBuffer(argsBuffer, 4, new Uint32Array([0])); // Reset instanceCount
+device.queue.writeBuffer(planesBuffer, 0, frustumPlanes)
+device.queue.writeBuffer(argsBuffer, 4, new Uint32Array([0])) // Reset instanceCount
 
-const commandEncoder = device.createCommandEncoder();
-const cullPass = commandEncoder.beginComputePass();
-cullPass.setPipeline(cullPipeline);
-cullPass.setBindGroup(0, cullBindGroup);
-cullPass.dispatchWorkgroups(Math.ceil(objectCount / 64));
-cullPass.end();
+const commandEncoder = device.createCommandEncoder()
+const cullPass = commandEncoder.beginComputePass()
+cullPass.setPipeline(cullPipeline)
+cullPass.setBindGroup(0, cullBindGroup)
+cullPass.dispatchWorkgroups(Math.ceil(objectCount / 64))
+cullPass.end()
 
-const renderPass = commandEncoder.beginRenderPass(renderPassDescriptor);
-renderPass.executeBundles([sceneBundle]); // Draws only the visible objects
-renderPass.end();
-device.queue.submit([commandEncoder.finish()]);
+const renderPass = commandEncoder.beginRenderPass(renderPassDescriptor)
+renderPass.executeBundles([sceneBundle]) // Draws only the visible objects
+renderPass.end()
+device.queue.submit([commandEncoder.finish()])
 ```
 
 ## Handle GPU errors and device loss
@@ -251,34 +256,34 @@ GPU setup and execution can fail after detection succeeds. Most WebGPU calls don
 
 ```js
 // Setup: check limits, then capture allocation and validation errors.
-const maxBytes = Math.min(device.limits.maxBufferSize, device.limits.maxStorageBufferBindingSize);
-if (data.byteLength > maxBytes) return useFallback();
+const maxBytes = Math.min(device.limits.maxBufferSize, device.limits.maxStorageBufferBindingSize)
+if (data.byteLength > maxBytes) return useFallback()
 
-device.pushErrorScope('out-of-memory');
-device.pushErrorScope('validation');
+device.pushErrorScope('out-of-memory')
+device.pushErrorScope('validation')
 const dataBuffer = device.createBuffer({
   size: data.byteLength,
   usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-});
-const validationError = await device.popErrorScope(); // Scopes pop in reverse order
-const oomError = await device.popErrorScope();
-if (validationError || oomError) return useFallback();
-device.queue.writeBuffer(dataBuffer, 0, data); // Write only to a buffer known to be valid
+})
+const validationError = await device.popErrorScope() // Scopes pop in reverse order
+const oomError = await device.popErrorScope()
+if (validationError || oomError) return useFallback()
+device.queue.writeBuffer(dataBuffer, 0, data) // Write only to a buffer known to be valid
 
 // Each run: an invalid command buffer is dropped without an exception.
-device.pushErrorScope('validation');
-device.queue.submit([encoder.finish()]);
-if (await device.popErrorScope()) return useFallback();
+device.pushErrorScope('validation')
+device.queue.submit([encoder.finish()])
+if (await device.popErrorScope()) return useFallback()
 
 // Errors outside any error scope, and device loss. One failure can trigger several of
 // these (a single invalid pass reports errors from both finish() and submit()), so react
 // only while this device is still the active one.
 device.addEventListener('uncapturederror', () => {
-  if (gpu?.device === device) useFallback();
-});
+  if (gpu?.device === device) useFallback()
+})
 device.lost.then((info) => {
-  if (info.reason !== 'destroyed' && gpu?.device === device) useFallback();
-});
+  if (info.reason !== 'destroyed' && gpu?.device === device) useFallback()
+})
 ```
 
 In this snippet, `gpu` holds the active GPU resources after setup succeeds. `useFallback()` switches to the fallback, destroys the device, and sets `gpu` to `null`. Make it safe to call more than once, for example with a flag that records that the fallback is already active.
@@ -329,15 +334,15 @@ The scene stays visible in the fallback, with a lower frame rate for large scene
 
 ```js
 function createLayerCache(width, height, drawLayer) {
-  const cache = new OffscreenCanvas(width, height);
-  drawLayer(cache.getContext('2d')); // Draw thousands of shapes once
-  return cache;
+  const cache = new OffscreenCanvas(width, height)
+  drawLayer(cache.getContext('2d')) // Draw thousands of shapes once
+  return cache
 }
 
 // Redraw the visible canvas only when the scene or the layer changes.
 function drawFromCache(ctx, cache) {
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  ctx.drawImage(cache, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  ctx.drawImage(cache, 0, 0)
 }
 ```
 
