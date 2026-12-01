@@ -1,3 +1,4 @@
+import { usersAccess } from '@/access/catalogos'
 import { STAFF_ROLES } from '@/data/roles'
 import type { CollectionConfig } from 'payload'
 
@@ -7,6 +8,7 @@ export const UsersCollection: CollectionConfig = {
     useAsTitle: 'email',
   },
   auth: true,
+  access: usersAccess,
   fields: [
     // Email added by default
     // Add more fields as needed

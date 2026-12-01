@@ -1,5 +1,5 @@
 // Esta colección separa al socio de su ciudadano correspondiente en la API externa.
-import { staffAccess } from '@/access/catalogos'
+import { circulacionAccess } from '@/access/catalogos'
 import type { CollectionConfig } from 'payload'
 
 export const SociosCollection: CollectionConfig = {
@@ -9,8 +9,8 @@ export const SociosCollection: CollectionConfig = {
     description:
       'Personas habilitadas como socios y su vínculo opcional con el padrón externo de ciudadanos.',
   },
-  // Se desactiva el socio; no se borra ni se rompen préstamos.
-  access: staffAccess,
+  // Se desactiva un socio cuando corresponda; no se borra y no se rompen sus préstamos.
+  access: circulacionAccess,
   fields: [
     {
       // DNI real del ciudadano; los socios legados pueden no tenerlo todavía.

@@ -15,9 +15,17 @@ export const catalogosAccess: CollectionConfig['access'] = {
 }
 
 // Materiales, socios y préstamos: ambos roles leen y escriben; nadie borra.
-export const staffAccess: CollectionConfig['access'] = {
+export const circulacionAccess: CollectionConfig['access'] = {
   read: isLoggedIn,
   create: isLoggedIn,
   update: isLoggedIn,
   delete: () => false,
+}
+
+// Users: la sesión necesita leer; ABM solo Administración.
+export const usersAccess: CollectionConfig['access'] = {
+  read: isLoggedIn,
+  create: isAdmin,
+  update: isAdmin,
+  delete: isAdmin,
 }

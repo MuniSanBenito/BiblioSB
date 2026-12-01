@@ -1,5 +1,5 @@
 // Esta colección guarda cada préstamo como un movimiento histórico, no como un estado del material.
-import { staffAccess } from '@/access/catalogos'
+import { circulacionAccess } from '@/access/catalogos'
 import { randomUUID } from 'node:crypto'
 import type { CollectionConfig, Payload } from 'payload'
 
@@ -99,8 +99,8 @@ export const PrestamosCollection: CollectionConfig = {
     description:
       'Movimientos de préstamo de materiales a socios, con su estado y fechas para conservar el historial.',
   },
-  // Se cierran o anulan; nunca se borran del historial.
-  access: staffAccess,
+  // Los préstamos se cierran o anulan; nunca se borran del historial.
+  access: circulacionAccess,
   // El primer índice acelera el historial/tope por socio; el segundo, los vencimientos por estado.
   indexes: [{ fields: ['socio', 'estado'] }, { fields: ['estado', 'fecha_vencimiento'] }],
   fields: [
@@ -186,8 +186,7 @@ export const PrestamosCollection: CollectionConfig = {
       name: 'fecha_anulacion',
       type: 'date',
       admin: {
-        description:
-          'Fecha en que se anuló el préstamo. Vacía si el movimiento no está anulado.',
+        description: 'Fecha en que se anuló el préstamo. Vacía si el movimiento no está anulado.',
       },
     },
     {
