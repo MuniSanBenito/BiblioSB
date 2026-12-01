@@ -23,9 +23,14 @@
   min-inline-size: 0;
 }
 
+/* Misma altura que el input; el texto queda centrado como en ciudadanos. */
 .hint {
+  display: flex;
+  align-items: center;
   margin: 0;
+  min-height: 3rem;
   font-size: 0.875rem;
+  text-box: trim-both cap alphabetic;
 }
 
 .actions {

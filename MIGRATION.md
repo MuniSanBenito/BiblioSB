@@ -424,10 +424,14 @@ Actualizar al cerrar cada paso chico. Fuente de verdad de _qué_ hacer: §§2–
 
 ### 10.3 Migración CSV (§5)
 
-- [ ] Script / corrida en DB limpia (orden §5.3)
+- [x] Script `Libros.csv` → materiales (`scripts/import-libros.ts`)
+- [x] Corrida materiales (12453 creados, 0 omitidos)
+- [x] Script `Usuarios.csv` → socios (`scripts/import-usuarios.ts`)
+- [x] Corrida socios (675 creados, 0 omitidos)
+- [ ] Script / corrida préstamos ← `Prestamos.csv`
 - [ ] Log de omisiones e inconsistencias
 - [ ] Post: vincular socios ↔ ciudadanos (TODO; `socios-candidatos.csv` después)
 
 ### 10.4 Siguiente paso sugerido
 
-**Migración CSV (§10.3):** script en DB limpia.
+**Script préstamos** ← `Prestamos.csv` (§5.6).
