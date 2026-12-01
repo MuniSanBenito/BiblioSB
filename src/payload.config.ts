@@ -48,28 +48,48 @@ export default buildConfig({
   }),
   sharp,
   plugins: [],
-  // Asegura el tema "SIN CLASIFICAR" al arrancar Payload.
-  // En la migración de Libros.csv, celdas de tema vacías o basura
-  // se relacionan a este registro (ver MIGRATION.md §2.2 y §5.4).
-  // Idempotente: si ya existe, no crea otro.
+  // Semillas idempotentes: tema de migración y grupos de política (§2.2–§2.3).
   onInit: async (payload) => {
-    const nombre = 'SIN CLASIFICAR'
+    const nombreTema = 'SIN CLASIFICAR'
 
-    const existente = await payload.find({
+    const temaExistente = await payload.find({
       collection: 'temas',
-      where: { nombre: { equals: nombre } },
+      where: { nombre: { equals: nombreTema } },
       limit: 1,
       overrideAccess: true,
     })
 
-    if (existente.docs.length > 0) {
-      return
+    if (temaExistente.docs.length === 0) {
+      await payload.create({
+        collection: 'temas',
+        data: { nombre: nombreTema, activo: true },
+        overrideAccess: true,
+      })
     }
 
-    await payload.create({
-      collection: 'temas',
-      data: { nombre, activo: true },
-      overrideAccess: true,
-    })
+    const gruposSemilla = [
+      { nombre: 'Vecino', maximo_prestamos: 8, dias_prestamo: 30, activo: true },
+      { nombre: 'Docente', maximo_prestamos: 9, dias_prestamo: 30, activo: true },
+      { nombre: 'Departamento', maximo_prestamos: 10, dias_prestamo: 30, activo: true },
+    ]
+
+    for (const grupo of gruposSemilla) {
+      const grupoExistente = await payload.find({
+        collection: 'grupos',
+        where: { nombre: { equals: grupo.nombre } },
+        limit: 1,
+        overrideAccess: true,
+      })
+
+      if (grupoExistente.docs.length > 0) {
+        continue
+      }
+
+      await payload.create({
+        collection: 'grupos',
+        data: grupo,
+        overrideAccess: true,
+      })
+    }
   },
 })
