@@ -331,6 +331,11 @@ export const PrestamosCollection: CollectionConfig = {
           return data
         }
 
+        // El import del legado conserva abiertos aunque el socio no esté vinculado.
+        if (req.context?.migracion) {
+          return data
+        }
+
         // Se leen en paralelo las dos fichas necesarias para validar el préstamo.
         // overrideAccess permite comprobar los datos internos sin depender de permisos de lectura de la sesión.
         const [material, socio] = await Promise.all([
