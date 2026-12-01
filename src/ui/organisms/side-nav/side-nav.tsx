@@ -1,11 +1,20 @@
 'use client'
 
 // Secciones del panel: enlaces principales a la izquierda.
+import { usePanelUser } from '@/context/panel-user-context'
 import { NavLink } from '@/ui/atoms/nav-link/nav-link'
 import { Toast } from '@/ui/molecules/toast/toast'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import styles from './side-nav.module.css'
+
+const MAIN_LINKS = [
+  { href: '/panel', label: 'Inicio', exact: true },
+  { href: '/panel/materiales', label: 'Materiales', exact: false },
+  { href: '/panel/socios', label: 'Socios', exact: false },
+  { href: '/panel/prestamos', label: 'Préstamos', exact: false },
+  { href: '/panel/ciudadanos', label: 'Ciudadanos', exact: false },
+] as const
 
 export const panelMenuId = 'panel-menu'
 
@@ -15,6 +24,7 @@ type SideNavProps = {
 }
 
 export function SideNav({ hidden, onNavigate }: SideNavProps) {
+  const user = usePanelUser()
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -57,27 +67,31 @@ export function SideNav({ hidden, onNavigate }: SideNavProps) {
       </div>
       <nav aria-label="Secciones del panel">
         <ul className={styles.list}>
-          <li>
-            <NavLink
-              href="/panel"
-              className={styles.link}
-              activeProps={{ className: `${styles.link} ${styles.current}` }}
-              exact
-              onClick={onNavigate}
-            >
-              Inicio
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              href="/panel/ciudadanos"
-              className={styles.link}
-              activeProps={{ className: `${styles.link} ${styles.current}` }}
-              onClick={onNavigate}
-            >
-              Ciudadanos
-            </NavLink>
-          </li>
+          {MAIN_LINKS.map((item) => (
+            <li key={item.href}>
+              <NavLink
+                href={item.href}
+                className={styles.link}
+                activeProps={{ className: `${styles.link} ${styles.current}` }}
+                exact={item.exact}
+                onClick={onNavigate}
+              >
+                {item.label}
+              </NavLink>
+            </li>
+          ))}
+          {user.role === 'admin' ? (
+            <li>
+              <NavLink
+                href="/panel/configuracion"
+                className={styles.link}
+                activeProps={{ className: `${styles.link} ${styles.current}` }}
+                onClick={onNavigate}
+              >
+                Configuración
+              </NavLink>
+            </li>
+          ) : null}
         </ul>
       </nav>
       <div className={styles.signOut}>
