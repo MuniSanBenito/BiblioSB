@@ -1,4 +1,5 @@
 // Los temas se administran por separado y pueden asignarse varios a una pieza.
+import { catalogosAccess } from '@/access/catalogos'
 import type { CollectionConfig } from 'payload'
 
 export const TemasCollection: CollectionConfig = {
@@ -7,9 +8,7 @@ export const TemasCollection: CollectionConfig = {
     description:
       'Etiquetas temáticas usadas para clasificar y filtrar los materiales del catálogo.',
   },
-  access: {
-    delete: () => false,
-  },
+  access: catalogosAccess,
   fields: [
     {
       name: 'nombre',

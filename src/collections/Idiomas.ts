@@ -1,4 +1,5 @@
 // Los idiomas forman una lista administrable para las piezas del catálogo.
+import { catalogosAccess } from '@/access/catalogos'
 import type { CollectionConfig } from 'payload'
 
 export const IdiomasCollection: CollectionConfig = {
@@ -6,9 +7,7 @@ export const IdiomasCollection: CollectionConfig = {
   admin: {
     description: 'Lista de idiomas disponibles para clasificar los materiales del catálogo.',
   },
-  access: {
-    delete: () => false,
-  },
+  access: catalogosAccess,
   fields: [
     {
       name: 'nombre',

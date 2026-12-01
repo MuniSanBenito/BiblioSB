@@ -1,4 +1,5 @@
 // Áreas internas que pueden ser socio (vínculo departamento), sin borrar historial.
+import { catalogosAccess } from '@/access/catalogos'
 import type { CollectionConfig } from 'payload'
 
 export const DepartamentosCollection: CollectionConfig = {
@@ -6,10 +7,7 @@ export const DepartamentosCollection: CollectionConfig = {
   admin: {
     description: 'Áreas de la municipalidad que prestan como socio, con datos vivos propios.',
   },
-  access: {
-    // Baja lógica con activo: no se borra para no romper socios vinculados.
-    delete: () => false,
-  },
+  access: catalogosAccess,
   fields: [
     {
       name: 'nombre',

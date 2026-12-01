@@ -1,4 +1,5 @@
 // Política de préstamo por clasificación de socio: tope y días viven en el grupo.
+import { catalogosAccess } from '@/access/catalogos'
 import type { CollectionConfig } from 'payload'
 
 export const GruposCollection: CollectionConfig = {
@@ -6,10 +7,7 @@ export const GruposCollection: CollectionConfig = {
   admin: {
     description: 'Clasificación de socio con tope de préstamos abiertos y plazo en días.',
   },
-  access: {
-    // Baja lógica con activo: no se borra para no romper socios que ya lo usan.
-    delete: () => false,
-  },
+  access: catalogosAccess,
   fields: [
     {
       name: 'nombre',

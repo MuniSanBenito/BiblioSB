@@ -1,4 +1,5 @@
 // Los soportes separan libros, revistas, cuadernillos y otros formatos.
+import { catalogosAccess } from '@/access/catalogos'
 import type { CollectionConfig } from 'payload'
 
 export const SoportesCollection: CollectionConfig = {
@@ -6,9 +7,7 @@ export const SoportesCollection: CollectionConfig = {
   admin: {
     description: 'Lista de formatos físicos disponibles para clasificar cada material.',
   },
-  access: {
-    delete: () => false,
-  },
+  access: catalogosAccess,
   fields: [
     {
       name: 'nombre',
