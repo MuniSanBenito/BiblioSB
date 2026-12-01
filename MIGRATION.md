@@ -428,11 +428,11 @@ Actualizar al cerrar cada paso chico. Fuente de verdad de _qué_ hacer: §§2–
 - [x] Corrida materiales (12453 creados, 0 omitidos)
 - [x] Script `Usuarios.csv` → socios (`scripts/import-usuarios.ts`)
 - [x] Corrida socios (675 creados, 0 omitidos)
-- [x] Script `Prestamos.csv` → préstamos (`scripts/import-prestamos.ts`; no corrido)
-- [ ] Corrida préstamos
-- [ ] Log de omisiones e inconsistencias
+- [x] Script `Prestamos.csv` → préstamos (`scripts/import-prestamos.ts`)
+- [x] Corrida préstamos (3275 creados, 0 omitidos)
+- [x] Log de omisiones e inconsistencias (`Prestado` vs abiertos: 0 / 0)
 - [ ] Post: vincular socios ↔ ciudadanos (TODO; `socios-candidatos.csv` después)
 
 ### 10.4 Siguiente paso sugerido
 
-**Corrida** de `bun --env-file=.env scripts/import-prestamos.ts`.
+**Post-migración:** vincular socios ↔ ciudadanos de a uno (ficha) o asistido con `socios-candidatos.csv`. No bloquea el día 1.
