@@ -37,7 +37,8 @@ export const SociosCollection: CollectionConfig = {
       // ID del registro externo: no es una relación Payload porque vive en otra instancia.
       name: 'ciudadano_id',
       type: 'text',
-      index: true,
+      // Sparse: varios socios sin vincular; el ID informado no se comparte.
+      unique: true,
       admin: {
         description:
           'Identificador del ciudadano en la instancia externa de Payload, si ya fue vinculado.',
@@ -61,6 +62,8 @@ export const SociosCollection: CollectionConfig = {
       name: 'departamento',
       type: 'relationship',
       relationTo: 'departamentos',
+      // Un departamento, un socio; vacíos (personas) no chocan.
+      unique: true,
       admin: {
         description:
           'Área municipal de esta colección cuando el vínculo es departamento. Los datos vivos del área salen de ese registro, no del socio. Vacío si el socio es persona o aún no está vinculado.',
