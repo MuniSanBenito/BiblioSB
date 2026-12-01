@@ -2,9 +2,9 @@
 import { SearchInput } from '@/ui/atoms/search-input/search-input'
 import { Select } from '@/ui/atoms/select/select'
 import { ToolbarButton } from '@/ui/atoms/toolbar-button/toolbar-button'
-import Link from 'next/link'
-import styles from '@/ui/molecules/socios-search-form/socios-search-form.module.css'
 import fieldStyles from '@/ui/molecules/select-field/select-field.module.css'
+import styles from '@/ui/molecules/socios-search-form/socios-search-form.module.css'
+import Link from 'next/link'
 
 type PrestamosSearchFormProps = {
   q: string
@@ -25,7 +25,8 @@ export function PrestamosSearchForm({ q, limit, estado }: PrestamosSearchFormPro
     { value: '', label: 'Todos' },
     { value: 'abierto', label: 'Abiertos' },
     { value: 'vencido', label: 'Vencidos' },
-    { value: 'cerrado', label: 'Cerrados' },
+    { value: 'devuelto', label: 'Devueltos' },
+    { value: 'anulado', label: 'Anulados' },
   ]
 
   return (

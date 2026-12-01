@@ -1,6 +1,6 @@
 import { getLibraryDate } from '@/lib/library-date'
-import { relationId, socioEtiqueta } from '@/lib/socio-etiqueta'
 import { payload } from '@/lib/payload/server'
+import { relationId, socioEtiqueta } from '@/lib/socio-etiqueta'
 import { PrestamosPager } from '@/ui/molecules/prestamos-pager/prestamos-pager'
 import { PrestamosSearchForm } from '@/ui/molecules/prestamos-search-form/prestamos-search-form'
 import { PrestamosTable } from '@/ui/organisms/prestamos-table/prestamos-table'
@@ -29,7 +29,7 @@ function parseLimit(raw: string | undefined) {
 }
 
 function parseEstado(raw: string | undefined) {
-  if (raw === 'abierto' || raw === 'vencido' || raw === 'cerrado') return raw
+  if (raw === 'abierto' || raw === 'vencido' || raw === 'devuelto' || raw === 'anulado') return raw
   return ''
 }
 
@@ -48,13 +48,20 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 
   const and: Where[] = []
 
+  // Vencido sigue siendo prestado en DB; abierto es prestado aún no vencido.
   if (estado === 'abierto') {
     and.push({ estado: { equals: 'prestado' } })
+    and.push({
+      or: [
+        { fecha_vencimiento: { greater_than_equal: hoy } },
+        { fecha_vencimiento: { exists: false } },
+      ],
+    })
   } else if (estado === 'vencido') {
     and.push({ estado: { equals: 'prestado' } })
     and.push({ fecha_vencimiento: { less_than: hoy } })
-  } else if (estado === 'cerrado') {
-    and.push({ estado: { in: ['devuelto', 'anulado'] } })
+  } else if (estado === 'devuelto' || estado === 'anulado') {
+    and.push({ estado: { equals: estado } })
   }
 
   if (/^\d+$/.test(q)) {
@@ -149,13 +156,15 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 
       const vencimiento = doc.fecha_vencimiento?.slice(0, 10)
       const vencido = doc.estado === 'prestado' && vencimiento != null && vencimiento < hoy
+      // La columna usa las mismas etiquetas que el filtro, no el valor crudo de DB.
+      const estadoVisible = vencido ? 'vencido' : doc.estado === 'prestado' ? 'abierto' : doc.estado
 
       return {
         id: String(doc.id),
         materialId: materialID,
         material: materialLabel,
         socio: socioLabel,
-        estado: vencido ? 'vencido' : doc.estado,
+        estado: estadoVisible,
         fechaPrestamo: fechaCorta(doc.fecha_prestamo),
         fechaVencimiento: fechaCorta(doc.fecha_vencimiento),
       }
