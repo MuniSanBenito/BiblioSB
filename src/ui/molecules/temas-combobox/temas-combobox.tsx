@@ -21,7 +21,10 @@ export function TemasCombobox({ options, excludeIds, onSelect }: TemasComboboxPr
   const [query, setQuery] = useState('')
   const [deferredQuery, setDeferredQuery] = useState('')
   const [open, setOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
+
+  // Índice + clave del filtro: si el filtro cambió, el highlight se trata como 0.
+  const filterKey = `${deferredQuery}\0${excludeIds.join('\0')}`
+  const [highlight, setHighlight] = useState({ key: filterKey, index: 0 })
 
   const exclude = useMemo(() => new Set(excludeIds), [excludeIds])
 
@@ -39,9 +42,9 @@ export function TemasCombobox({ options, excludeIds, onSelect }: TemasComboboxPr
     })
   }, [deferredQuery, exclude, options])
 
-  useEffect(() => {
-    setActiveIndex(0)
-  }, [deferredQuery, excludeIds])
+  const lastIndex = Math.max(filtered.length - 1, 0)
+  const rawIndex = highlight.key === filterKey ? highlight.index : 0
+  const activeIndex = Math.min(rawIndex, lastIndex)
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
@@ -70,10 +73,10 @@ export function TemasCombobox({ options, excludeIds, onSelect }: TemasComboboxPr
       event.preventDefault()
       if (!open) {
         setOpen(true)
-        setActiveIndex(0)
+        setHighlight({ key: filterKey, index: 0 })
         return
       }
-      setActiveIndex((curr) => Math.min(curr + 1, Math.max(filtered.length - 1, 0)))
+      setHighlight({ key: filterKey, index: Math.min(activeIndex + 1, lastIndex) })
       return
     }
 
@@ -81,24 +84,24 @@ export function TemasCombobox({ options, excludeIds, onSelect }: TemasComboboxPr
       event.preventDefault()
       if (!open) {
         setOpen(true)
-        setActiveIndex(Math.max(filtered.length - 1, 0))
+        setHighlight({ key: filterKey, index: lastIndex })
         return
       }
-      setActiveIndex((curr) => Math.max(curr - 1, 0))
+      setHighlight({ key: filterKey, index: Math.max(activeIndex - 1, 0) })
       return
     }
 
     if (event.key === 'Home') {
       if (!open) return
       event.preventDefault()
-      setActiveIndex(0)
+      setHighlight({ key: filterKey, index: 0 })
       return
     }
 
     if (event.key === 'End') {
       if (!open) return
       event.preventDefault()
-      setActiveIndex(Math.max(filtered.length - 1, 0))
+      setHighlight({ key: filterKey, index: lastIndex })
       return
     }
 
@@ -153,7 +156,7 @@ export function TemasCombobox({ options, excludeIds, onSelect }: TemasComboboxPr
                 className={index === activeIndex ? styles.optionActive : styles.option}
                 role="option"
                 aria-selected={index === activeIndex}
-                onMouseEnter={() => setActiveIndex(index)}
+                onMouseEnter={() => setHighlight({ key: filterKey, index })}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(option.id)}
               >

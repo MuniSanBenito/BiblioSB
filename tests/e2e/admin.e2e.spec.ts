@@ -1,3 +1,4 @@
+// E2E del admin Payload: login una vez y navegar vistas.
 import { expect, type Page, test } from '@playwright/test'
 import { login } from '../helpers/login'
 import { cleanupTestUser, seedTestUser, testUser } from '../helpers/seedUser'
@@ -5,7 +6,7 @@ import { cleanupTestUser, seedTestUser, testUser } from '../helpers/seedUser'
 test.describe('Admin Panel', () => {
   let page: Page
 
-  test.beforeAll(async ({ browser }, testInfo) => {
+  test.beforeAll(async ({ browser }) => {
     await seedTestUser()
 
     const context = await browser.newContext()

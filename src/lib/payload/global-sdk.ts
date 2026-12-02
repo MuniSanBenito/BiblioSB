@@ -1,8 +1,10 @@
 import 'server-only'
 
 import { PayloadSDK } from '@payloadcms/sdk'
+import type { UntypedPayloadTypes } from 'payload'
 
-export const globalSdk = new PayloadSDK<any>({
+// API externa: slugs distintos al Payload local.
+export const globalSdk = new PayloadSDK<UntypedPayloadTypes>({
   baseURL: process.env.EXTERNAL_API_BASE_URL || '',
   baseInit: {
     headers: {
