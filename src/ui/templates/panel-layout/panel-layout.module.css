@@ -79,6 +79,8 @@
   .shell {
     display: grid;
     grid-template-columns: 16rem minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
   }
 
   .backdrop {
@@ -88,9 +90,14 @@
   .aside,
   .asideHidden {
     display: flex;
-    position: sticky;
-    top: 0;
-    height: 100dvh;
+    position: relative;
+    inset: auto;
+    min-height: 0;
+  }
+
+  .workspace {
+    min-height: 0;
+    overflow: auto;
   }
 
   .main {

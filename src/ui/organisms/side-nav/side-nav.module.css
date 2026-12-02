@@ -80,6 +80,7 @@
 @media (min-width: 48rem) {
   .aside {
     width: 100%;
-    min-height: 100dvh;
+    min-height: 0;
+    height: 100%;
   }
 }

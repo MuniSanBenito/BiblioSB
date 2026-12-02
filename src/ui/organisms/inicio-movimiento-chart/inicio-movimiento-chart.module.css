@@ -1,0 +1,9 @@
+/* El gráfico ocupa el ancho del panel. */
+.figure {
+  margin: 0 0 1.5rem;
+  min-inline-size: 0;
+}
+
+.chart {
+  width: 100%;
+}

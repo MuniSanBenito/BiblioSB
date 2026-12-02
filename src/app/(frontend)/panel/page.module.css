@@ -1,0 +1,5 @@
+/* Subtítulos del home: un poco de aire respecto a las tarjetas. */
+.heading {
+  margin-block: 1.5rem 0.75rem;
+  font-size: 1.25rem;
+}

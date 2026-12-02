@@ -1,0 +1,13 @@
+/* Donut a altura fija para que ResponsiveContainer mida bien. */
+.figure {
+  margin: 0 0 1.5rem;
+  max-inline-size: 22rem;
+}
+
+.chart {
+  width: 100%;
+}
+
+.empty {
+  margin: 0;
+}
