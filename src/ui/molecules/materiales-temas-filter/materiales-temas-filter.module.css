@@ -1,0 +1,15 @@
+/* Una fila: coincidencia fija a la izquierda, combo al resto. */
+.block {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.combo {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
