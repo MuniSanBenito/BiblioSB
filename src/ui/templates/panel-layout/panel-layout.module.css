@@ -76,6 +76,13 @@
 }
 
 @media (min-width: 48rem) {
+  /* Una sola barra: scrollea .workspace, no la ventana. */
+  :global(html):has(.shell),
+  :global(body):has(.shell) {
+    overflow: hidden;
+    height: 100%;
+  }
+
   .shell {
     display: grid;
     grid-template-columns: 16rem minmax(0, 1fr);
