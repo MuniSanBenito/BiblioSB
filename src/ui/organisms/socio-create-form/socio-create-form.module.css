@@ -32,6 +32,12 @@
   align-items: flex-end;
 }
 
+.nuevo {
+  color: var(--color-forest);
+  font-weight: 700;
+  padding-block-end: 0.55rem;
+}
+
 .hits {
   display: flex;
   flex-direction: column;

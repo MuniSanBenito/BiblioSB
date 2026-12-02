@@ -1,3 +1,22 @@
+/* Título del listado y enlace de alta en la misma fila. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.nuevo {
+  color: var(--color-forest);
+  font-weight: 700;
+}
+
 /* Franja inferior: paginado a la izquierda, tamaño a la derecha. */
 .footer {
   display: flex;

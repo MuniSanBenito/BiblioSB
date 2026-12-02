@@ -1,7 +1,8 @@
 'use client'
 
-// Formulario de edición de un contribuyente. Guarda vía Server Action.
+// Alta o edición de un contribuyente. Guarda vía Server Action.
 import {
+  createCiudadano,
   updateCiudadano,
   type CiudadanoEditData,
 } from '@/app/(frontend)/panel/ciudadanos/[id]/actions'
@@ -9,10 +10,11 @@ import { Button } from '@/ui/atoms/button/button'
 import { SelectField } from '@/ui/molecules/select-field/select-field'
 import { TextField } from '@/ui/molecules/text-field/text-field'
 import { Toast } from '@/ui/molecules/toast/toast'
+import { useRouter } from 'next/navigation'
 import { useState, useTransition, type SubmitEvent } from 'react'
 import styles from './ciudadano-edit-form.module.css'
 
-const TIPO_DOCUMENTO_OPTIONS = [
+const TIPO_DOCUMENTO_EDIT = [
   { value: '', label: 'Sin especificar' },
   { value: '80', label: 'CUIT' },
   { value: '89', label: 'LE' },
@@ -20,14 +22,29 @@ const TIPO_DOCUMENTO_OPTIONS = [
   { value: '96', label: 'DNI' },
 ]
 
-const SEXO_OPTIONS = [
+const TIPO_DOCUMENTO_CREATE = [
+  { value: '', label: 'Elegí' },
+  { value: '80', label: 'CUIT' },
+  { value: '89', label: 'LE' },
+  { value: '90', label: 'LC' },
+  { value: '96', label: 'DNI' },
+]
+
+const SEXO_EDIT = [
   { value: '0', label: 'No informado' },
   { value: '1', label: 'Masculino' },
   { value: '2', label: 'Femenino' },
 ]
 
+const SEXO_CREATE = [
+  { value: '', label: 'Elegí' },
+  { value: '1', label: 'Masculino' },
+  { value: '2', label: 'Femenino' },
+]
+
 type CiudadanoEditFormProps = {
-  id: string
+  mode: 'create' | 'edit'
+  id?: string
   initial: CiudadanoEditData
 }
 
@@ -42,7 +59,10 @@ function toDateInput(value: string | null | undefined) {
   return value.slice(0, 10)
 }
 
-export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
+export function CiudadanoEditForm({ mode, id, initial }: CiudadanoEditFormProps) {
+  const router = useRouter()
+  const isCreate = mode === 'create'
+
   const [nombre, setNombre] = useState(toInput(initial.nombre))
   const [domicilio, setDomicilio] = useState(toInput(initial.domicilio))
   const [tipoDocumento, setTipoDocumento] = useState(toInput(initial.tipo_documento))
@@ -57,7 +77,13 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
   const [domicilioPiso, setDomicilioPiso] = useState(toInput(initial.domicilio_piso))
   const [domicilioDepto, setDomicilioDepto] = useState(toInput(initial.domicilio_depto))
   const [sexo, setSexo] = useState(
-    toInput(initial.sexo === null || initial.sexo === undefined ? 0 : initial.sexo),
+    toInput(
+      isCreate
+        ? initial.sexo
+        : initial.sexo === null || initial.sexo === undefined
+          ? 0
+          : initial.sexo,
+    ),
   )
   const [nacionalidad, setNacionalidad] = useState(toInput(initial.nacionalidad))
   const [fechaNacimiento, setFechaNacimiento] = useState(toDateInput(initial.fecha_nacimiento))
@@ -99,23 +125,29 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
     }
 
     startTransition(async () => {
-      const result = await updateCiudadano(id, payload)
+      const result =
+        isCreate || !id ? await createCiudadano(payload) : await updateCiudadano(id, payload)
 
-      if (result.ok) {
-        setToast({ kind: 'ok', message: 'Cambios guardados.' })
+      if (!result.ok) {
+        setToast({ kind: 'error', message: result.message })
         return
       }
 
-      setToast({ kind: 'error', message: result.message })
+      if (isCreate) {
+        router.push(`/panel/ciudadanos/${result.id}`)
+        return
+      }
+
+      setToast({ kind: 'ok', message: 'Cambios guardados.' })
     })
   }
 
   return (
     <form
       className={styles.form}
-      id="editar-ciudadano"
+      id={isCreate ? 'nuevo-ciudadano' : 'editar-ciudadano'}
       method="post"
-      aria-labelledby="editar-ciudadano-titulo"
+      aria-labelledby={isCreate ? 'nuevo-ciudadano-titulo' : 'editar-ciudadano-titulo'}
       aria-busy={pending}
       onSubmit={handleSubmit}
     >
@@ -139,9 +171,10 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             id="tipo_documento"
             label="Tipo de documento"
             name="tipo_documento"
-            options={TIPO_DOCUMENTO_OPTIONS}
+            options={isCreate ? TIPO_DOCUMENTO_CREATE : TIPO_DOCUMENTO_EDIT}
             value={tipoDocumento}
             onChange={setTipoDocumento}
+            required={isCreate}
           />
         </div>
         <div className={styles.span3}>
@@ -153,6 +186,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="off"
             value={numeroDocumento}
             onChange={setNumeroDocumento}
+            required={isCreate}
             enterKeyHint="next"
             spellCheck={false}
             autoCapitalize="off"
@@ -167,6 +201,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="off"
             value={cuit}
             onChange={setCuit}
+            required={isCreate}
             enterKeyHint="next"
             inputMode="numeric"
             spellCheck={false}
@@ -178,9 +213,10 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             id="sexo"
             label="Sexo"
             name="sexo"
-            options={SEXO_OPTIONS}
+            options={isCreate ? SEXO_CREATE : SEXO_EDIT}
             value={sexo}
             onChange={setSexo}
+            required={isCreate}
           />
         </div>
         <div className={styles.span3}>
@@ -192,6 +228,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="country-name"
             value={nacionalidad}
             onChange={setNacionalidad}
+            required={isCreate}
             enterKeyHint="next"
           />
         </div>
@@ -204,6 +241,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="bday"
             value={fechaNacimiento}
             onChange={setFechaNacimiento}
+            required={isCreate}
             enterKeyHint="next"
           />
         </div>
@@ -220,6 +258,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="street-address"
             value={domicilio}
             onChange={setDomicilio}
+            required={isCreate}
             enterKeyHint="next"
           />
         </div>
@@ -232,6 +271,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="off"
             value={domicilioAltura}
             onChange={setDomicilioAltura}
+            required={isCreate}
             enterKeyHint="next"
           />
         </div>
@@ -296,6 +336,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="email"
             value={email}
             onChange={setEmail}
+            required={isCreate}
             enterKeyHint="next"
             spellCheck={false}
             autoCapitalize="off"
@@ -328,6 +369,7 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
             autoComplete="tel"
             value={telefonoWeb}
             onChange={setTelefonoWeb}
+            required={isCreate}
             enterKeyHint="next"
             inputMode="tel"
           />
@@ -347,7 +389,9 @@ export function CiudadanoEditForm({ id, initial }: CiudadanoEditFormProps) {
         </div>
       </fieldset>
 
-      <Button disabled={pending}>{pending ? 'Guardando' : 'Guardar cambios'}</Button>
+      <Button disabled={pending}>
+        {pending ? 'Guardando' : isCreate ? 'Crear ciudadano' : 'Guardar cambios'}
+      </Button>
 
       {toast ? (
         <Toast kind={toast.kind} message={toast.message} onClose={() => setToast(null)} />

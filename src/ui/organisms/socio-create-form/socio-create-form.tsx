@@ -12,6 +12,7 @@ import { SelectField } from '@/ui/molecules/select-field/select-field'
 import { TextareaField } from '@/ui/molecules/textarea-field/textarea-field'
 import { TextField } from '@/ui/molecules/text-field/text-field'
 import { Toast } from '@/ui/molecules/toast/toast'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition, type SubmitEvent } from 'react'
 import styles from './socio-create-form.module.css'
@@ -114,6 +115,9 @@ export function SocioCreateForm({ grupos, departamentos }: SocioCreateFormProps)
               >
                 Buscar
               </ToolbarButton>
+              <Link className={styles.nuevo} href="/panel/ciudadanos/nuevo">
+                Nuevo ciudadano
+              </Link>
             </div>
             {hits.length > 0 ? (
               <ul className={styles.hits}>

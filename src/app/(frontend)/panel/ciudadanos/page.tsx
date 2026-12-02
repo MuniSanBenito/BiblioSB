@@ -5,6 +5,7 @@ import { PageSizeField } from '@/ui/molecules/page-size-field/page-size-field'
 import { PaginationNav } from '@/ui/molecules/pagination-nav/pagination-nav'
 import { CiudadanosTable } from '@/ui/organisms/ciudadanos-table/ciudadanos-table'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
@@ -110,7 +111,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 
   return (
     <article>
-      <h1>Ciudadanos</h1>
+      <div className={styles.header}>
+        <h1>Ciudadanos</h1>
+        <Link className={styles.nuevo} href="/panel/ciudadanos/nuevo">
+          Nuevo
+        </Link>
+      </div>
       <CiudadanosSearchForm q={q} page={currentPage} limit={limit} sort={sort} order={order} />
       <CiudadanosTable docs={result.docs} q={q} limit={limit} sort={sort} order={order} />
       <div className={styles.footer}>

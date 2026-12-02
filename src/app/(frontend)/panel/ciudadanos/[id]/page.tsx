@@ -92,7 +92,7 @@ export default async function CiudadanoPage({ params }: PageProps) {
         <Link href="/panel/ciudadanos">Volver al listado</Link>
       </p>
       <h1 id="editar-ciudadano-titulo">Editar ciudadano</h1>
-      <CiudadanoEditForm id={id} initial={initial} />
+      <CiudadanoEditForm mode="edit" id={id} initial={initial} />
     </article>
   )
 }
