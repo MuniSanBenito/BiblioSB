@@ -43,25 +43,36 @@ export function MaterialesTable({ docs }: MaterialesTableProps) {
       tabIndex={0}
       style={labelVars}
     >
-      <table className={tableStyles.table}>
+      <table
+        className={tableStyles.table}
+        style={{ '--table-min': '69rem', '--col-grow-min': '22rem' } as CSSProperties}
+      >
         <caption id="materiales-table-caption" className="visually-hidden">
           Listado de materiales
         </caption>
+        {/* Título sin width: absorbe el espacio libre. */}
+        <colgroup>
+          <col style={{ width: '9rem' }} />
+          <col />
+          <col style={{ width: '14rem' }} />
+          <col style={{ width: '10rem' }} />
+          <col style={{ width: '14rem' }} />
+        </colgroup>
         <thead className={tableStyles.thead}>
           <tr className={tableStyles.tr}>
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title="Nº registro">
               Nº registro
             </th>
-            <th className={styles.th} scope="col">
+            <th className={`${styles.th} ${tableStyles.grow}`} scope="col" title="Título">
               Título
             </th>
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title="Autor">
               Autor
             </th>
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title="Signatura">
               Signatura
             </th>
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title="Temas">
               Temas
             </th>
           </tr>
@@ -76,17 +87,27 @@ export function MaterialesTable({ docs }: MaterialesTableProps) {
           ) : (
             docs.map((doc) => (
               <tr key={doc.id} className={tableStyles.tr}>
-                <th className={tableStyles.td} scope="row">
+                <th className={tableStyles.td} scope="row" title={cell(doc.numero_registro)}>
                   {cell(doc.numero_registro)}
                 </th>
-                <td className={styles.linkCell}>
-                  <Link className={tableStyles.rowLink} href={`/panel/materiales/${doc.id}`}>
+                <td className={`${styles.linkCell} ${tableStyles.grow}`}>
+                  <Link
+                    className={tableStyles.rowLink}
+                    href={`/panel/materiales/${doc.id}`}
+                    title={cell(doc.titulo)}
+                  >
                     {cell(doc.titulo)}
                   </Link>
                 </td>
-                <td className={tableStyles.td}>{cell(doc.autor)}</td>
-                <td className={tableStyles.td}>{cell(doc.signatura)}</td>
-                <td className={tableStyles.td}>{temasCell(doc.temaNombres)}</td>
+                <td className={tableStyles.td} title={cell(doc.autor)}>
+                  {cell(doc.autor)}
+                </td>
+                <td className={tableStyles.td} title={cell(doc.signatura)}>
+                  {cell(doc.signatura)}
+                </td>
+                <td className={tableStyles.td} title={temasCell(doc.temaNombres)}>
+                  {temasCell(doc.temaNombres)}
+                </td>
               </tr>
             ))
           )}

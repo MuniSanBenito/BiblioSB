@@ -8,11 +8,19 @@
   border-radius: 0.375rem;
 }
 
+/* 100% del wrapper; --table-min evita achicar las columnas fijas. */
 .table {
+  table-layout: fixed;
   width: 100%;
+  min-inline-size: var(--table-min);
   border-collapse: separate;
   border-spacing: 0;
   font: inherit;
+}
+
+/* Columna elástica: mínimo en rem, absorbe el espacio que sobra. */
+.grow {
+  min-inline-size: var(--col-grow-min);
 }
 
 .thead {
@@ -49,6 +57,7 @@
   align-items: center;
   gap: 0.375rem;
   min-block-size: 1.5rem;
+  min-inline-size: 0;
   inline-size: 100%;
   max-inline-size: 100%;
   padding: 0.75rem 1rem;
@@ -56,6 +65,13 @@
   font: inherit;
   font-weight: inherit;
   text-decoration: none;
+}
+
+/* El label cede espacio al icono y recorta con ... */
+.sortLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sortLink:focus-visible {
@@ -94,6 +110,8 @@
   border-block-end: 1px solid color-mix(in srgb, var(--color-forest) 25%, transparent);
   text-align: start;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .td {
@@ -115,9 +133,12 @@
   display: block;
   box-sizing: border-box;
   min-block-size: 1.5rem;
+  min-inline-size: 0;
   inline-size: 100%;
   max-inline-size: 100%;
   padding: 0.75rem 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: inherit;
   font: inherit;
   font-weight: inherit;
@@ -170,9 +191,21 @@
     background: color-mix(in srgb, var(--color-lime) 35%, var(--color-paper));
   }
 
+  .table {
+    width: 100%;
+    min-inline-size: 0;
+  }
+
+  .grow {
+    min-inline-size: 0;
+  }
+
   .td,
-  .rowHead {
+  .rowHead,
+  .rowLink {
     white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
   }
 
   .td:nth-child(2)::before {

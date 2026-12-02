@@ -5,6 +5,8 @@
   background: var(--color-paper);
   text-align: start;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 700;
 }
 
@@ -14,4 +16,16 @@
   border-block-end: 1px solid color-mix(in srgb, var(--color-forest) 25%, transparent);
   text-align: start;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* En angosto no recortar: el layout apilado muestra el texto entero. */
+@container (width < 40rem) {
+  .th,
+  .linkCell {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
 }

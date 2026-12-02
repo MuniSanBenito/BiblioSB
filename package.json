@@ -17,7 +17,9 @@
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "skills": "npx skills@latest update -p",
-    "ncu": "bunx npm-check-updates@latest -i"
+    "ncu": "bunx npm-check-updates@latest -i",
+    "fmt": "prettier --write .",
+    "fmt:check": "prettier --check ."
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "3.94.2",

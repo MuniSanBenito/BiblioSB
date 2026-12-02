@@ -1,6 +1,7 @@
 // Listado de socios. El nº legado abre la ficha.
 import tableStyles from '@/ui/molecules/data-table/data-table.module.css'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import styles from '@/ui/organisms/materiales-table/materiales-table.module.css'
 
 export type SocioRow = {
@@ -25,22 +26,31 @@ export function SociosTable({ docs }: SociosTableProps) {
       aria-labelledby="socios-table-caption"
       tabIndex={0}
     >
-      <table className={tableStyles.table}>
+      <table
+        className={tableStyles.table}
+        style={{ '--table-min': '48rem', '--col-grow-min': '18rem' } as CSSProperties}
+      >
         <caption id="socios-table-caption" className="visually-hidden">
           Listado de socios
         </caption>
+        <colgroup>
+          <col style={{ width: '12rem' }} />
+          <col />
+          <col style={{ width: '12rem' }} />
+          <col style={{ width: '6rem' }} />
+        </colgroup>
         <thead className={tableStyles.thead}>
           <tr className={tableStyles.tr}>
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title="Nº socio legado">
               Nº socio legado
             </th>
-            <th className={styles.th} scope="col">
+            <th className={`${styles.th} ${tableStyles.grow}`} scope="col" title="Identificación">
               Identificación
             </th>
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title="Grupo">
               Grupo
             </th>
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title="Activo">
               Activo
             </th>
           </tr>
@@ -56,13 +66,23 @@ export function SociosTable({ docs }: SociosTableProps) {
             docs.map((doc) => (
               <tr key={doc.id} className={tableStyles.tr}>
                 <th className={styles.linkCell} scope="row">
-                  <Link className={tableStyles.rowLink} href={`/panel/socios/${doc.id}`}>
+                  <Link
+                    className={tableStyles.rowLink}
+                    href={`/panel/socios/${doc.id}`}
+                    title={doc.numero}
+                  >
                     {doc.numero}
                   </Link>
                 </th>
-                <td className={tableStyles.td}>{doc.identificacion}</td>
-                <td className={tableStyles.td}>{doc.grupo}</td>
-                <td className={tableStyles.td}>{doc.activo}</td>
+                <td className={`${tableStyles.td} ${tableStyles.grow}`} title={doc.identificacion}>
+                  {doc.identificacion}
+                </td>
+                <td className={tableStyles.td} title={doc.grupo}>
+                  {doc.grupo}
+                </td>
+                <td className={tableStyles.td} title={doc.activo}>
+                  {doc.activo}
+                </td>
               </tr>
             ))
           )}

@@ -6,6 +6,10 @@ import styles from './data-table.module.css'
 export type DataTableHeader = {
   label: string
   href: string
+  // Ancho fijo, o mínimo si grow.
+  width: string
+  // Sin width en <col>: absorbe el espacio libre.
+  grow?: boolean
   // Solo en la columna activa; omitir en el resto.
   ariaSort?: 'ascending' | 'descending'
 }
@@ -37,24 +41,43 @@ export function DataTable({
     '--label-6': `"${headers[5]?.label ?? ''}"`,
   } as CSSProperties
 
+  const tableMinRem = headers.reduce((sum, header) => sum + Number.parseFloat(header.width), 0)
+  const growMin = headers.find((header) => header.grow)?.width
+
   return (
     <div className={styles.wrapper} role="region" aria-labelledby={captionId} tabIndex={0}>
-      <table className={styles.table} style={labelVars}>
+      <table
+        className={styles.table}
+        style={
+          {
+            ...labelVars,
+            '--table-min': `${tableMinRem}rem`,
+            '--col-grow-min': growMin ?? '0rem',
+          } as CSSProperties
+        }
+      >
         {/* Solo a11y: nombra la tabla y el region scrolleable. */}
         <caption id={captionId} className="visually-hidden">
           {caption}
         </caption>
+        {/* Columna grow: sin width, se queda el resto. */}
+        <colgroup>
+          {headers.map((header) => (
+            <col key={header.label} style={header.grow ? undefined : { width: header.width }} />
+          ))}
+        </colgroup>
         <thead className={styles.thead}>
           <tr className={styles.tr}>
             {headers.map((header) => (
               <th
                 key={header.label}
-                className={styles.th}
+                className={header.grow ? `${styles.th} ${styles.grow}` : styles.th}
                 scope="col"
+                title={header.label}
                 {...(header.ariaSort ? { 'aria-sort': header.ariaSort } : {})}
               >
-                <Link className={styles.sortLink} href={header.href}>
-                  <span>{header.label}</span>
+                <Link className={styles.sortLink} href={header.href} title={header.label}>
+                  <span className={styles.sortLabel}>{header.label}</span>
                   {/* Decorativo; el estado real está en aria-sort del th. */}
                   <svg
                     className={styles.sortIcon}

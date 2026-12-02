@@ -11,6 +11,8 @@ import { Button } from '@/ui/atoms/button/button'
 import { Checkbox } from '@/ui/atoms/checkbox/checkbox'
 import { ToolbarButton } from '@/ui/atoms/toolbar-button/toolbar-button'
 import { SelectField } from '@/ui/molecules/select-field/select-field'
+import { TemaChipList } from '@/ui/molecules/tema-chip-list/tema-chip-list'
+import { TemasCombobox } from '@/ui/molecules/temas-combobox/temas-combobox'
 import { TextareaField } from '@/ui/molecules/textarea-field/textarea-field'
 import { TextField } from '@/ui/molecules/text-field/text-field'
 import { Toast } from '@/ui/molecules/toast/toast'
@@ -145,9 +147,19 @@ export function MaterialEditForm({
     })
   }
 
-  const toggleTema = (temaID: string, checked: boolean) => {
-    setTemas((curr) => (checked ? [...curr, temaID] : curr.filter((item) => item !== temaID)))
+  const addTema = (id: string) => {
+    setTemas((curr) => (curr.includes(id) ? curr : [...curr, id]))
   }
+
+  const removeTema = (id: string) => {
+    setTemas((curr) => curr.filter((item) => item !== id))
+  }
+
+  const nombrePorTema = new Map(temaOptions.map((option) => [option.id, option.nombre]))
+  const temaChips = temas.flatMap((id) => {
+    const nombre = nombrePorTema.get(id)
+    return nombre ? [{ id, nombre }] : []
+  })
 
   const idiomaSelect = [
     { value: '', label: 'Elegí un idioma' },
@@ -356,21 +368,13 @@ export function MaterialEditForm({
             required
           />
         </div>
+        {/* Temas: combo + chips, mismo patrón que el filtro del listado. */}
         <fieldset className={`${styles.span6} ${styles.temas}`}>
           <legend className={styles.temasLegend}>
             Temas <span aria-hidden="true">*</span>
           </legend>
-          {temaOptions.map((tema) => (
-            <Checkbox
-              key={tema.id}
-              id={`tema-${tema.id}`}
-              name="temas"
-              checked={temas.includes(tema.id)}
-              onChange={(checked) => toggleTema(tema.id, checked)}
-            >
-              {tema.nombre}
-            </Checkbox>
-          ))}
+          <TemasCombobox options={temaOptions} excludeIds={temas} onSelect={addTema} />
+          <TemaChipList chips={temaChips} onRemove={removeTema} />
         </fieldset>
       </fieldset>
 

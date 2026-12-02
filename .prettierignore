@@ -1,0 +1,8 @@
+# Carpetas generadas / tooling
+.agents
+.next
+node_modules
+
+# Payload (generado / admin)
+src/app/(payload)/
+src/payload-types.ts

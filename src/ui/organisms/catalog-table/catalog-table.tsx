@@ -1,6 +1,7 @@
 // Listado de catálogo: el nombre abre la ficha de edición.
 import tableStyles from '@/ui/molecules/data-table/data-table.module.css'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import styles from '@/ui/organisms/materiales-table/materiales-table.module.css'
 
 export type CatalogRow = {
@@ -35,21 +36,35 @@ export function CatalogTable({
       aria-labelledby="catalog-table-caption"
       tabIndex={0}
     >
-      <table className={tableStyles.table}>
+      <table
+        className={tableStyles.table}
+        style={
+          {
+            '--table-min': extraLabel ? '38rem' : '28rem',
+            '--col-grow-min': extraLabel ? '18rem' : '22rem',
+          } as CSSProperties
+        }
+      >
         <caption id="catalog-table-caption" className="visually-hidden">
           {caption}
         </caption>
+        {/* Nombre absorbe el espacio libre. */}
+        <colgroup>
+          <col />
+          {extraLabel ? <col style={{ width: '14rem' }} /> : null}
+          <col style={{ width: '6rem' }} />
+        </colgroup>
         <thead className={tableStyles.thead}>
           <tr className={tableStyles.tr}>
-            <th className={styles.th} scope="col">
+            <th className={`${styles.th} ${tableStyles.grow}`} scope="col" title="Nombre">
               Nombre
             </th>
             {extraLabel ? (
-              <th className={styles.th} scope="col">
+              <th className={styles.th} scope="col" title={extraLabel}>
                 {extraLabel}
               </th>
             ) : null}
-            <th className={styles.th} scope="col">
+            <th className={styles.th} scope="col" title={estadoLabel}>
               {estadoLabel}
             </th>
           </tr>
@@ -64,13 +79,23 @@ export function CatalogTable({
           ) : (
             docs.map((doc) => (
               <tr key={doc.id} className={tableStyles.tr}>
-                <th className={styles.linkCell} scope="row">
-                  <Link className={tableStyles.rowLink} href={`${basePath}/${doc.id}`}>
+                <th className={`${styles.linkCell} ${tableStyles.grow}`} scope="row">
+                  <Link
+                    className={tableStyles.rowLink}
+                    href={`${basePath}/${doc.id}`}
+                    title={doc.nombre}
+                  >
                     {doc.nombre}
                   </Link>
                 </th>
-                {extraLabel ? <td className={tableStyles.td}>{doc.extra ?? '—'}</td> : null}
-                <td className={tableStyles.td}>{doc.activo}</td>
+                {extraLabel ? (
+                  <td className={tableStyles.td} title={doc.extra ?? '—'}>
+                    {doc.extra ?? '—'}
+                  </td>
+                ) : null}
+                <td className={tableStyles.td} title={doc.activo}>
+                  {doc.activo}
+                </td>
               </tr>
             ))
           )}
